@@ -774,6 +774,7 @@ body[data-tema="light"] .main-tab.active{background:rgba(217,51,58,.08)}
   <div class="side-group">Relacionamento</div>
   <button class="main-tab" id="tab-campanha">📣 Campanhas</button>
   <button class="main-tab" id="tab-entrada">👥 Reentrada</button>
+  <button class="main-tab" id="tab-disparos">💬 Mensagens enviadas</button>
   <button class="main-tab" id="tab-balcao">🔐 Balcão<span class="alerta-badge" id="balcao-badge" style="display:none">0</span></button>
   <div class="side-group">Administração</div>
   <button class="main-tab" id="tab-notas">📄 Notas fiscais</button>
@@ -1025,6 +1026,35 @@ body[data-tema="light"] .main-tab.active{background:rgba(217,51,58,.08)}
 
 <!-- ══ PAINEL ASSINATURAS (Hubla → proxy /hubla/assinaturas) ══ -->
 <!-- ══ PAINEL BALCÃO (verificação dos membros, desde 17/11/2026) ══ -->
+<div class="main-panel" id="panel-disparos">
+  <div class="as-topo">
+    <div class="as-sinc" id="dp-sinc">—</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" style="background:#3f3f3f;color:#aaa;font-size:12px;padding:7px 14px;width:auto;margin:0" onclick="dpCarregar()">🔄 Atualizar</button>
+    </div>
+  </div>
+  <div class="as-aviso">Tudo que o servidor mandou no privado de cada pessoa (boas-vindas, conversa de inclusão nos grupos, Balcão e alertas de preço do Tico), com o número que enviou e se deu certo. Registro desde 28/11/2026; mensagens em grupo não entram.</div>
+  <div class="bl-filtros">
+    <input type="text" id="dp-tel" placeholder="Telefone (com ou sem 55)" onkeydown="if(event.key==='Enter')dpCarregar()" style="flex:1;min-width:180px"/>
+    <select id="dp-tipo" onchange="dpCarregar()" style="width:auto">
+      <option value="">Todos os tipos</option>
+      <option value="alerta-preco">Alerta de preço</option>
+      <option value="balcao">Balcão</option>
+      <option value="boas-vindas">Boas-vindas</option>
+      <option value="inclusao-cdv">Inclusão nos grupos</option>
+    </select>
+    <select id="dp-dias" onchange="dpCarregar()" style="width:auto">
+      <option value="1">Últimas 24 h</option>
+      <option value="7" selected>Últimos 7 dias</option>
+      <option value="30">Últimos 30 dias</option>
+      <option value="90">Últimos 90 dias</option>
+    </select>
+    <label style="display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap"><input type="checkbox" id="dp-falhas" onchange="dpCarregar()" style="width:auto"/> Só falhas</label>
+    <button class="btn" style="font-size:12px;padding:7px 14px;width:auto;margin:0" onclick="dpCarregar()">🔎 Buscar</button>
+  </div>
+  <div id="dp-lista"></div>
+</div>
+
 <div class="main-panel" id="panel-balcao">
   <div class="as-visoes">
     <button class="dash-chip on" id="bl-v-pedidos" onclick="blVisao('pedidos')">Verificações</button>
@@ -2677,6 +2707,52 @@ function nfBaixar(id, tipo) {
   }).catch(function(e){ alert('Erro: ' + e.message); });
 }
 
+// ══ MENSAGENS ENVIADAS (log de disparos no privado, desde 28/11/2026) ══
+// Lê GET SERVER/disparos/pessoas do baileys-server (disparos-pessoas.js) com a
+// chave de operador. Telefone casa pelos 8 últimos dígitos.
+var DP_TIPOS = { 'alerta-preco': 'Alerta de preço', 'balcao': 'Balcão', 'boas-vindas': 'Boas-vindas', 'inclusao-cdv': 'Inclusão nos grupos' };
+var _dpCarregado = false;
+function dpAbrir() { if (!_dpCarregado) dpCarregar(); }
+function dpQuando(iso) {
+  try { return new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+  catch (e) { return iso || ''; }
+}
+function dpCarregar() {
+  _dpCarregado = true;
+  var lista = document.getElementById('dp-lista'), sinc = document.getElementById('dp-sinc');
+  var q = [];
+  var tel = (document.getElementById('dp-tel').value || '').replace(/\D/g, '');
+  if (tel) q.push('telefone=' + tel);
+  var tipo = document.getElementById('dp-tipo').value; if (tipo) q.push('tipo=' + encodeURIComponent(tipo));
+  q.push('dias=' + document.getElementById('dp-dias').value);
+  if (document.getElementById('dp-falhas').checked) q.push('ok=false');
+  q.push('limite=500');
+  var k = window.cdvOpChave ? window.cdvOpChave(false) : '';
+  sinc.textContent = 'Carregando…';
+  fetch(SERVER + '/disparos/pessoas?' + q.join('&'), { headers: k ? { 'X-CDV-Op': k } : {} })
+    .then(function(r) {
+      if (r.status === 401) { try { localStorage.removeItem('cdv_op_key'); } catch(e){} throw new Error('chave de operador inválida — recarregue e informe de novo'); }
+      return r.json();
+    })
+    .then(function(d) {
+      if (!d || !d.ok) throw new Error((d && d.erro) || 'resposta inválida');
+      var partes = Object.keys(d.porTipo || {}).sort().map(function(t) { return (DP_TIPOS[t] || t) + ': ' + d.porTipo[t]; });
+      sinc.textContent = d.total + ' mensagem(ns)' + (d.falhas ? ' · ' + d.falhas + ' com falha' : '') + (partes.length ? ' · ' + partes.join(' · ') : '')
+        + (d.total > d.disparos.length ? ' · mostrando as ' + d.disparos.length + ' mais recentes' : '');
+      if (!d.disparos.length) { lista.innerHTML = '<div class="as-aviso">Nenhuma mensagem encontrada com esses filtros.</div>'; return; }
+      lista.innerHTML = '<table class="as-tabela"><thead><tr><th>Quando</th><th>Tipo</th><th>Pessoa</th><th>Número que enviou</th><th>Situação</th><th>Mensagem</th></tr></thead><tbody>'
+        + d.disparos.map(function(l) {
+          var fone = l.telefone ? '<a href="https://wa.me/' + l.telefone + '" target="_blank" rel="noopener">+' + escapeHtml(l.telefone) + '</a>' : escapeHtml((l.jid || '').split('@')[0]);
+          var sit = l.ok ? '<span style="color:#3fb950">✓ enviada</span>' : '<span style="color:#ff585e" title="' + escapeAttr(l.erro || '') + '">✕ falhou: ' + escapeHtml(l.erro || '') + '</span>';
+          var txt = String(l.texto || '');
+          return '<tr><td style="white-space:nowrap">' + dpQuando(l.em) + '</td><td>' + escapeHtml(DP_TIPOS[l.tipo] || l.tipo) + '</td>'
+            + '<td>' + (l.nome ? escapeHtml(l.nome) + '<br>' : '') + fone + '</td><td>' + escapeHtml(l.conta || '') + '</td><td>' + sit + '</td>'
+            + '<td style="max-width:420px"><div style="white-space:pre-wrap;max-height:4.5em;overflow:hidden" title="' + escapeAttr(txt) + '">' + escapeHtml(txt) + '</div></td></tr>';
+        }).join('') + '</tbody></table>';
+    })
+    .catch(function(e) { sinc.textContent = '—'; lista.innerHTML = '<div class="as-aviso">Não consegui carregar: ' + escapeHtml(e.message) + '</div>'; });
+}
+
 function blAbrir() { if (BL.visao === 'grupo') blGrupoCarregar(false); else blCarregar(); }
 function blVisao(v) {
   BL.visao = v;
@@ -4009,7 +4085,7 @@ function toggleSidebar(forcar) {
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') toggleSidebar(false); });
 
 function switchMain(name) {
-  ['oferta','milhas','alertas','enviadas','dash','assin','buscavoos','ofertas','campanha','entrada','balcao','notas','gradm','config'].forEach(function(id) {
+  ['oferta','milhas','alertas','enviadas','dash','assin','buscavoos','ofertas','campanha','entrada','disparos','balcao','notas','gradm','config'].forEach(function(id) {
     document.getElementById('tab-'+id).classList.toggle('active', id===name);
     document.getElementById('panel-'+id).classList.toggle('active', id===name);
   });
@@ -4024,6 +4100,7 @@ function switchMain(name) {
   if (name === 'ofertas') carregarOfertasPendentes();
   if (name === 'campanha') campAoAbrir();
   if (name === 'entrada') reAoAbrir();
+  if (name === 'disparos') dpAbrir();
   if (name === 'balcao') blAbrir();
   if (name === 'notas') nfAbrir();
   if (name === 'gradm') ggAbrir();
@@ -4033,7 +4110,7 @@ function switchMain(name) {
 }
 
 // Refresh: reabre a aba que estava no endereço (#aba) em vez da página inicial
-var ABAS_MAIN = ['oferta','milhas','alertas','enviadas','dash','assin','buscavoos','ofertas','campanha','entrada','balcao','notas','gradm','config'];
+var ABAS_MAIN = ['oferta','milhas','alertas','enviadas','dash','assin','buscavoos','ofertas','campanha','entrada','disparos','balcao','notas','gradm','config'];
 function abaDoEndereco() {
   var h = (location.hash || '').replace(/^#/, '');
   return ABAS_MAIN.indexOf(h) >= 0 ? h : '';
@@ -10583,6 +10660,7 @@ window.addEventListener('DOMContentLoaded', function() {
   document.getElementById('tab-ofertas').addEventListener('click', function(){ switchMain('ofertas'); });
   document.getElementById('tab-campanha').addEventListener('click', function(){ switchMain('campanha'); });
   document.getElementById('tab-entrada').addEventListener('click', function(){ switchMain('entrada'); });
+  document.getElementById('tab-disparos').addEventListener('click', function(){ switchMain('disparos'); });
   document.getElementById('tab-balcao').addEventListener('click', function(){ switchMain('balcao'); });
   document.getElementById('tab-notas').addEventListener('click', function(){ switchMain('notas'); });
   document.getElementById('tab-gradm').addEventListener('click', function(){ switchMain('gradm'); });
