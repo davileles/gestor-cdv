@@ -4346,7 +4346,7 @@ Retorne SOMENTE o array, mesmo que haja apenas uma emissão:
 
 // ══ CHAMADA API ══
 async function chamarIA(messages, useSearch) {
-  var body = { model:'claude-sonnet-4-5-20250929', max_tokens:8192, messages:messages };
+  var body = { model:'claude-sonnet-4-6', max_tokens:8192, messages:messages };
   if (useSearch) body.tools = [{type:'web_search_20250305', name:'web_search'}];
   var text = '';
   for (var t=0; t<6; t++) {
