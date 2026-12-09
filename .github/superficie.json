@@ -51,6 +51,17 @@
         "app.post('/passagens/excluir'",
         "app.post('/passagens/registrar'"
       ]
+    },
+    "feriados-cdv.js": {
+      "minLinhas": 300,
+      "obrigatorio": [
+        "function encaixesDaEmissao(",
+        "function inserirBlocoFeriados(",
+        "function tituloComMinimo(",
+        "function aplicarFeriados(",
+        "function extrairDatasISO(",
+        "window.FeriadosCDV = {"
+      ]
     }
   }
 }

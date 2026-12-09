@@ -5095,7 +5095,11 @@ var TITULO_MIN_SUFIXO = ' - bateu o mínimo histórico!';
 // Destaca a primeira linha (o título em negrito) da mensagem: 🔥 na frente e a
 // chamada no fim. Idempotente — mensagem já marcada (alerta que chegou do
 // baileys-server já destacado, ou re-render do card) volta intacta.
+// Com o destaque de feriado (🏖️, feriados-cdv.js) os dois viram um título só,
+// em qualquer ordem: *🔥🏖️ X - bateu o mínimo histórico e tem data no feriado!*
+// — mesma regra do baileys-server (FeriadosCDV.tituloComMinimo).
 function destacarTituloMinimo(msg) {
+  if (window.FeriadosCDV) return window.FeriadosCDV.tituloComMinimo(msg);
   var linhas = String(msg == null ? '' : msg).split('\n');
   var i = 0;
   while (i < linhas.length && !linhas[i].trim()) i++;
@@ -5203,6 +5207,14 @@ function gerarMensagemEmissao(idx) {
   msg+='✈️ *CIA AÉREA* '+cia+'\n\n';
   msg+='🔗 *LINK* '+linkProg+'\n\n';
   msg+=RODAPE_MILHAS;
+  // Selo de feriado (feriados-cdv.js, espelho do baileys-server): entra ANTES
+  // de msgBase ser capturado, para o histórico abaixo continuar entrando.
+  if (window.FeriadosCDV) {
+    try {
+      msg=FeriadosCDV.aplicarFeriados(msg,{origem:origem,destino:destino,tipoVoo:tipo,datasIda:datasIda,datasVolta:datasVolta},FeriadosCDV.extrairDatasISO,undefined,
+        {ehBrasil:function(cod,nome){ return typeof dashUf==='function' && !!dashUf(nome||cod); }}).msg;
+    } catch(e){ console.warn('[Feriado] selo não aplicado:', e.message); }
+  }
   var editEl=document.getElementById(id+'-msg-edit');
   editEl.value=msg; editEl.style.height='auto'; editEl.style.height=editEl.scrollHeight+'px';
   var resultCard=document.getElementById(id+'-result');
@@ -10805,6 +10817,7 @@ window.addEventListener('DOMContentLoaded', function() {
 </div>
 
 <script src="iata.js"></script>
+<script src="feriados-cdv.js"></script>
 <script>
 // ══ BUSCAR VOOS — SONDA PELO SERVIDOR (gestor-cdv e concierge) ══
 // Chama GET /voos/sonda do proxy (painel-cdv/busca-voos.js). A sonda responde na hora com o último
