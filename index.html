@@ -1746,6 +1746,14 @@ body[data-tema="light"] .main-tab.active{background:rgba(217,51,58,.08)}
 </div>
 
 <div class="main-panel" id="panel-config">
+  <div class="card" id="incl-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+      <p class="badge-hint" style="margin:0">👥 Inclusão nos grupos</p>
+      <button class="btn btn-copy" id="incl-atualizar" style="width:auto;margin:0;font-size:12px;padding:6px 12px" onclick="inclCarregar()">Atualizar</button>
+    </div>
+    <p class="cfg-ajuda">Fila do Tico para adicionar nos grupos do Clube quem pediu pelo WhatsApp ("Quero entrar nos grupos do Clube do Viajante"). Uma pessoa por vez, dentro da janela e do teto do dia. Se uma conta cai ou um grupo é suspenso no meio, a fila pausa sozinha e só volta quando alguém retoma aqui.</p>
+    <div id="incl-corpo" style="font-size:12.5px;color:var(--muted)">Carregando…</div>
+  </div>
   <div class="card">
     <p class="badge-hint">⚙️ Operação CDV</p>
     <p class="cfg-ajuda">
@@ -2706,6 +2714,139 @@ function nfBaixar(id, tipo) {
     else { var a = document.createElement('a'); a.href = u; a.download = 'nfse-' + id + '.xml'; document.body.appendChild(a); a.click(); a.remove(); }
     setTimeout(function(){ URL.revokeObjectURL(u); }, 60000);
   }).catch(function(e){ alert('Erro: ' + e.message); });
+}
+
+// ══ INCLUSÃO NOS GRUPOS (aba Configurações, desde 10/12/2026) ══
+// Lê GET SERVER/cdv/inclusao do baileys-server (inclusao-cdv.js) com a chave de
+// operador (mesmo helper da aba Mensagens) e permite retomar/pausar a fila e tirar
+// alguém dela. Motivo: em 01/12 a fila pausou (conta caiu) e ficou 9 dias parada
+// sem ninguém perceber. Relê a cada 30 s enquanto a aba Configurações estiver aberta.
+var INCL = { dados: null, timer: null, ocupado: false, erro: '' };
+function inclQuando(iso) {
+  if (!iso) return '';
+  try { return new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ''); }
+  catch (e) { return String(iso); }
+}
+function inclEsc(s) { return escapeHtml(s == null ? '' : String(s)); }
+function inclQuem(p) {
+  var fone = p && p.telefone ? '+' + String(p.telefone).replace(/\D/g, '') : '';
+  return p && p.nome ? p.nome + (fone ? ' (' + fone + ')' : '') : (fone || 'sem telefone');
+}
+// Monta o HTML do cartão a partir da resposta de GET /cdv/inclusao (função pura).
+function inclMontarHtml(d, agoraMs) {
+  agoraMs = agoraMs || Date.now();
+  var cfg = d.config || {}, fila = d.fila || [], hist = d.historico || [];
+  var h = '';
+  var btn = 'style="width:auto;margin:0;font-size:12px;padding:8px 14px"';
+  if (d.pausado) {
+    h += '<div class="alerta-buffer" style="flex-wrap:wrap;justify-content:space-between">'
+      + '<span>⏸️ PAUSADA desde ' + inclEsc(inclQuando(d.pausado.em)) + ' — ' + inclEsc(d.pausado.motivo || 'sem motivo') + '</span>'
+      + '<button class="btn btn-gerar incl-acao" ' + btn + ' onclick="inclRetomar()">▶️ Retomar fila</button></div>';
+  } else if (cfg.ativo === false) {
+    h += '<div style="font-weight:700;color:var(--text);margin-bottom:8px">Desligada</div>';
+  } else {
+    h += '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">'
+      + '<div><span style="font-weight:700;color:#2fb37a">✅ Ativa</span>'
+      + (d.atual ? ' · Incluindo agora: <b style="color:var(--text)">' + inclEsc(d.atual.nome || ('+' + (d.atual.telefone || ''))) + '</b> (' + ((d.atual.grupos || []).length) + ' grupo' + ((d.atual.grupos || []).length === 1 ? '' : 's') + ')' : '')
+      + '</div><button class="btn btn-copy incl-acao" ' + btn + ' onclick="inclPausar()">⏸️ Pausar fila</button></div>';
+  }
+  var hoje = (d.hoje && d.hoje.pessoas) ? d.hoje.pessoas.length : 0;
+  var contas = (d.contas || []).map(function(c){ return inclEsc(c.apelido) + ' ' + (c.apta ? '✓' : '✗'); }).join(', ');
+  h += '<div style="margin-bottom:12px">Hoje: ' + hoje + ' de ' + inclEsc(cfg.maxPessoasDia != null ? cfg.maxPessoasDia : '?') + ' pessoas · janela '
+    + inclEsc(cfg.janelaIni != null ? cfg.janelaIni : '?') + 'h–' + inclEsc(cfg.janelaFim != null ? cfg.janelaFim : '?') + 'h'
+    + (contas ? ' · contas: ' + contas : '') + '</div>';
+  if (INCL.erro) h += '<div style="color:var(--accent);margin-bottom:10px">' + inclEsc(INCL.erro) + '</div>';
+  h += '<div class="camp-sec">Fila (' + fila.length + ')</div>';
+  if (!fila.length) h += '<div style="margin-bottom:8px">Ninguém na fila.</div>';
+  else h += fila.map(function(f, i) {
+    var c = Date.parse(f.criadoEm), velho = c && (agoraMs - c) > 3 * 86400000;
+    return '<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border)">'
+      + '<div style="font-weight:700;color:var(--text);min-width:22px">' + (i + 1) + 'º</div>'
+      + '<div style="flex:1;min-width:0"><div style="color:var(--text);font-weight:600">' + inclEsc(inclQuem(f)) + '</div>'
+      + '<div>' + (f.conta ? inclEsc(f.conta) + ' · ' : '') + 'desde ' + inclEsc(inclQuando(f.criadoEm)) + '</div>'
+      + '<div>' + inclEsc((f.grupos || []).map(function(g){ return g.nome || g.jid; }).join(', ')) + '</div>'
+      + (velho ? '<div style="color:#f0a020">⚠️ mais de 3 dias — pode precisar mandar mensagem de novo</div>' : '') + '</div>'
+      + '<button class="btn btn-rejeitar incl-acao" style="width:auto;margin:0;font-size:11px;padding:4px 10px" data-id="' + escapeAttr(String(f.id || '')) + '" onclick="inclRemover(this.getAttribute(\'data-id\'))">remover</button></div>';
+  }).join('');
+  h += '<div class="camp-sec">Últimos eventos</div>';
+  if (!hist.length) h += '<div>Nenhum evento registrado.</div>';
+  else h += hist.slice(0, 10).map(function(ev) {
+    var t = String(ev.telefone || '').replace(/\D/g, '');
+    var det = ev.detalhe == null ? '' : (typeof ev.detalhe === 'string' ? ev.detalhe : JSON.stringify(ev.detalhe));
+    return '<div style="padding:3px 0">' + inclEsc(inclQuando(ev.em)) + ' · ' + (t ? '…' + inclEsc(t.slice(-4)) : '—')
+      + (ev.conta ? ' · ' + inclEsc(ev.conta) : '') + ' · <b style="color:var(--text)">' + inclEsc(ev.evento) + '</b>'
+      + (det ? ' — ' + inclEsc(det) : '') + '</div>';
+  }).join('');
+  return h;
+}
+function inclAbrir() {
+  inclCarregar();
+  if (INCL.timer) return;
+  INCL.timer = setInterval(function() {
+    var p = document.getElementById('panel-config');
+    if (!p || !p.classList.contains('active')) { clearInterval(INCL.timer); INCL.timer = null; return; }
+    if (!INCL.ocupado) inclCarregar(true);
+  }, 30000);
+}
+function inclParar() { if (INCL.timer) { clearInterval(INCL.timer); INCL.timer = null; } }
+function inclSemChave(msg) {
+  inclParar();
+  document.getElementById('incl-corpo').innerHTML = '<div style="color:var(--accent);margin-bottom:8px">' + inclEsc(msg) + '</div>'
+    + '<button class="btn btn-copy" style="width:auto;margin:0;font-size:12px;padding:6px 12px" onclick="if(window.cdvOpChave&&window.cdvOpChave(true))inclAbrir()">Informar chave de operador</button>';
+}
+function inclPedir(metodo, caminho, corpo) {
+  var k = window.cdvOpChave ? window.cdvOpChave(false) : '';
+  if (!k) return Promise.reject(Object.assign(new Error('sem chave de operador'), { semChave: true }));
+  var h = { 'X-CDV-Op': k };
+  if (corpo) h['Content-Type'] = 'application/json';
+  return fetch(SERVER + caminho, { method: metodo, headers: h, body: corpo ? JSON.stringify(corpo) : undefined, cache: 'no-cache' })
+    .then(function(r) {
+      if (r.status === 401) { try { localStorage.removeItem('cdv_op_key'); } catch(e){} throw Object.assign(new Error('chave de operador inválida — informe de novo'), { semChave: true }); }
+      return r.json().catch(function(){ return { ok: false, erro: 'HTTP ' + r.status }; }).then(function(j) {
+        if (!r.ok || !j || j.ok === false) throw new Error((j && j.erro) || (r.ok ? 'o servidor recusou (pode já ter saído da fila)' : 'HTTP ' + r.status));
+        return j;
+      });
+    });
+}
+function inclCarregar(silencioso) {
+  var corpo = document.getElementById('incl-corpo'), bt = document.getElementById('incl-atualizar');
+  if (!corpo) return;
+  if (!silencioso && !INCL.dados) corpo.textContent = 'Carregando…';
+  if (bt) bt.disabled = true;
+  return inclPedir('GET', '/cdv/inclusao?t=' + Date.now())
+    .then(function(d) { INCL.dados = d; INCL.erro = ''; corpo.innerHTML = inclMontarHtml(d); })
+    .catch(function(e) {
+      if (e.semChave) { inclSemChave('Para ver a fila de inclusão, informe a chave de operador (a mesma da aba Campanha). ' + (e.message === 'sem chave de operador' ? '' : e.message)); return; }
+      INCL.erro = 'Não consegui carregar: ' + e.message;
+      if (INCL.dados) corpo.innerHTML = inclMontarHtml(INCL.dados);
+      else corpo.innerHTML = '<div style="color:var(--accent)">' + inclEsc(INCL.erro) + '</div>';
+    })
+    .then(function() { if (bt) bt.disabled = false; });
+}
+function inclAcao(caminho, corpo) {
+  if (INCL.ocupado) return;
+  INCL.ocupado = true;
+  document.querySelectorAll('#incl-corpo .incl-acao').forEach(function(b){ b.disabled = true; });
+  inclPedir('POST', caminho, corpo)
+    .then(function() { INCL.erro = ''; })
+    .catch(function(e) {
+      if (e.semChave) { INCL.ocupado = false; inclSemChave(e.message); return Promise.reject(e); }
+      INCL.erro = 'Não deu certo: ' + e.message;
+    })
+    .then(function() { INCL.ocupado = false; return inclCarregar(true); }, function(){});
+}
+function inclRetomar() {
+  if (!confirm('Retomar a fila? O Tico volta a adicionar as pessoas nos grupos, uma de cada vez.')) return;
+  inclAcao('/cdv/inclusao/retomar', {});
+}
+function inclPausar() {
+  if (!confirm('Pausar a fila? Ninguém mais é incluído até alguém retomar aqui.')) return;
+  inclAcao('/cdv/inclusao/pausar', { motivo: 'manual (painel)' });
+}
+function inclRemover(id) {
+  var f = ((INCL.dados && INCL.dados.fila) || []).filter(function(x){ return x.id === id; })[0];
+  if (!confirm('Tirar ' + (f ? inclQuem(f) : id) + ' da fila de inclusão?')) return;
+  inclAcao('/cdv/inclusao/fila/remover', { id: id });
 }
 
 // ══ MENSAGENS (conversas do CDV no privado, desde 28/11/2026) ══
@@ -4161,7 +4302,7 @@ function switchMain(name) {
   if (name === 'balcao') blAbrir();
   if (name === 'notas') nfAbrir();
   if (name === 'gradm') ggAbrir();
-  if (name === 'config') cfgCarregar();
+  if (name === 'config') { cfgCarregar(); inclAbrir(); }
   // Guarda a aba no endereço (#aba) para o refresh voltar nela
   try { if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name); } catch(e) {}
 }
