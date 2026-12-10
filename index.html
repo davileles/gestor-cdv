@@ -2023,7 +2023,9 @@ body[data-tema="light"] .main-tab.active{background:rgba(217,51,58,.08)}
 var LOJA_TODAS = 'Todas as disponíveis no ato da compra são válidas.';
 var RODAPE_OFERTA = '`Faça parte do Clube do Viajante e economize até 90% nas suas passagens: https://clubedoviajante.com.br/`';
 var RODAPE_MILHAS = '`Dica de emissão encontrada por @davileles - Clube do Viajante`';
-var BALCAO_LINK   = '`Compre essa passagem no Balcão com um dos membros do Clube clicando aqui: https://ir.clubedoviajante.com.br/balcao`';
+// Linha unica do Balcao: espelho de formatarMensagemCDV do baileys-server (10/12/2026).
+// Sem valor calculado, a frase sai sem o trecho do preco.
+function balcaoLinha(valorStr, temValor){ return '🤝 *Não tem milhas?* Compre essa passagem com um dos membros do Balcão de Milhas CDV' + (temValor ? ' por aproximadamente *'+valorStr+' o trecho* + taxa de embarque' : '') + ': https://ir.clubedoviajante.com.br/balcao'; }
 
 // Programas de emissao dos seletores (aba Emissao e campos estruturados do
 // Alerta). Ordem alfabetica por convencao de UI do CDV.
@@ -5198,9 +5200,7 @@ function gerarMensagemEmissao(idx) {
   if (!linkProg){alert('O programa "'+programa+'" nao tem link cadastrado.\n\nCadastre o slug em PROGRAMAS_SLUG (gerador-cdv) e em links.json (painel-cdv) antes de gerar a mensagem.');return;}
   var trechoInfo=tipo==='internacional'?' o trecho em '+rotuloCabine(classe):'';
   var msg='*'+origem+' - '+destino+' por '+pontos.toLocaleString('pt-BR')+' pontos OU '+valorStr+trechoInfo+'*\n\n';
-  msg+=RODAPE_MILHAS+'\n\n';
-  msg+='Você pode comprar essa passagem no Balcão de Milhas CDV por aproximadamente '+valorStr+' o trecho + taxa de embarque.\n\n';
-  msg+=BALCAO_LINK+'\n\n';
+  msg+=balcaoLinha(valorStr, valorReais>0)+'\n\n';
   msg+='🛫 *DATAS DE IDA*\n'+(datasIda||'—')+'\n\n';
   msg+='🛬 *DATAS DE VOLTA*\n'+(datasVolta||'—')+'\n\n';
   msg+='🎟️ *PROGRAMA* '+programa+'\n\n';
