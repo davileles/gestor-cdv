@@ -1325,7 +1325,17 @@ body[data-tema="light"] #panel-conteudo{--ok:#1f8a5b;--warn:#b26a00}
 #panel-conteudo .c10-pend-regerar p{margin:0;font-size:13.5px}
 #panel-conteudo .c10-pend-pedido{font-weight:600;color:var(--ink)}
 #panel-conteudo .c10-pend-feito{flex-basis:100%}
-@media (max-width:560px){#panel-conteudo .c10-pend{padding:10px 12px}#panel-conteudo .c10-pend-item{padding:10px}}
+#panel-conteudo mark.c10-falta{background:color-mix(in srgb,var(--warn) 30%,transparent);color:var(--ink);font-weight:700;border-radius:3px;padding:0 3px;box-shadow:inset 0 -2px 0 var(--warn);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#panel-conteudo .c10-pend-ctx{display:flex;flex-direction:column;gap:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;background:var(--surface);min-width:0}
+#panel-conteudo .c10-pend-ctx-tit{margin:0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#panel-conteudo .c10-pend-parte{display:grid;grid-template-columns:220px minmax(0,1fr);gap:8px 14px;align-items:start;min-width:0}
+#panel-conteudo .c10-pend-parte.c10-so-txt{grid-template-columns:minmax(0,1fr)}
+#panel-conteudo .c10-pend-img{display:block;width:220px;aspect-ratio:4/5;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg);cursor:zoom-in}
+#panel-conteudo .c10-pend-ptxt{min-width:0;display:flex;flex-direction:column;gap:4px}
+#panel-conteudo .c10-pend-prot{font-size:12px;font-weight:700;color:var(--muted)}
+#panel-conteudo .c10-pend-ptxt .txt{margin:0;white-space:pre-line;overflow-wrap:anywhere;font-size:14px;line-height:1.55}
+#panel-conteudo .c10-pend-ptxt .txt+.txt{padding-top:6px;border-top:1px solid var(--line)}
+@media (max-width:560px){#panel-conteudo .c10-pend{padding:10px 12px}#panel-conteudo .c10-pend-item{padding:10px}#panel-conteudo .c10-pend-ctx{padding:8px 10px}#panel-conteudo .c10-pend-parte{grid-template-columns:minmax(0,1fr)}#panel-conteudo .c10-pend-img{width:min(240px,100%)}}
 /* Dispositivos */
 #panel-conteudo .busca{max-width:420px;margin-bottom:14px}
 #panel-conteudo .cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
@@ -12413,18 +12423,91 @@ function pedeRegerar(postId, bt, pedir){
     aviso("Não consegui " + (pedir ? "registrar o pedido" : "cancelar o pedido") + (e && e.code ? " (" + e.code + ")" : "") + ". Tente de novo em instantes.");
   });
 }
+/* Texto com os trechos entre colchetes (o que ainda falta preencher) destacados em <mark>. Só nós de texto. */
+function comColchetes(texto){
+  var t = String(texto == null ? "" : texto), fr = document.createDocumentFragment(), re = /\[[^\[\]]*\]/g, ult = 0, m;
+  while ((m = re.exec(t))){
+    if (m.index > ult) fr.append(document.createTextNode(t.slice(ult, m.index)));
+    fr.append(h("mark",{class:"c10-falta",text:m[0]}));
+    ult = m.index + m[0].length;
+  }
+  if (ult < t.length) fr.append(document.createTextNode(t.slice(ult)));
+  return fr;
+}
+/* Partes do post a que a pendência se refere, pelo começo do texto (antes do primeiro ":").
+   Ex.: "Slides 3 e 7, legenda e primeiro comentário", "Slides 4 a 8", "Slide 9 (nota)", "Foto da capa".
+   Devolve [{tipo:"slide", n, capa?}, {tipo:"legenda"}, {tipo:"pc"}]; sem referência reconhecida, []. */
+function refsPend(texto){
+  var t = String(texto || ""), i = t.indexOf(":"), r = [], ns = [];
+  if (i < 1 || i > 100) return r;
+  var pre = t.slice(0, i).toLowerCase().replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+  var capa = /^(foto d[ae] )?capa\b/.test(pre);
+  var m = pre.match(/\bslides? (\d+(?: ?(?:,|e|a) ?\d+)*)/);
+  if (m){
+    var tk = m[1].match(/\d+|\ba\b/g) || [];
+    tk.forEach(function(x, j){
+      if (x === "a"){ var a = +tk[j-1], b = +tk[j+1]; if (a && b && b > a && b - a <= 30) for (var n = a + 1; n < b; n++) ns.push(n); }
+      else if (+x > 0) ns.push(+x);
+    });
+  }
+  if (capa) r.push({tipo:"slide", n:1, capa:true});
+  ns.sort(function(a, b){ return a - b; }).forEach(function(n){ if (!r.some(function(x){ return x.tipo === "slide" && x.n === n; })) r.push({tipo:"slide", n:n}); });
+  if (/\blegenda\b/.test(pre)) r.push({tipo:"legenda"});
+  if (/\bprimeiro coment/.test(pre)) r.push({tipo:"pc"});
+  return r;
+}
+/* Trecho de legenda/comentário para o contexto: inteiro se curto; se longo, só os parágrafos com colchetes;
+   sem colchete nenhum, o começo com reticências. */
+function trechoPend(v){
+  if (v.length <= 500) return {ps:[v], parcial:""};
+  var pars = v.split(/\n\s*\n/);
+  if (pars.length < 2) pars = v.split("\n");
+  var com = pars.filter(function(x){ return /\[[^\[\]]*\]/.test(x); });
+  if (com.length) return {ps:com, parcial:"trechos com pendência"};
+  var c = v.slice(0, 300), sp = c.lastIndexOf(" ");
+  return {ps:[(sp > 200 ? c.slice(0, sp) : c).replace(/[\s,.;:]+$/, "") + "…"], parcial:"começo"};
+}
+/* Painel "Como está hoje" de uma pendência: slide (imagem + texto) e/ou legenda e primeiro comentário. */
+function contextoPend(p, texto, lstF){
+  var sl = Array.isArray(p.slides) ? p.slides : [], partes = [];
+  refsPend(texto).forEach(function(r){
+    if (r.tipo === "slide"){
+      var s = sl[r.n - 1];
+      s = s && typeof s === "object" ? s : (typeof s === "string" ? {texto:s} : null);
+      var img = s ? String(s.img || "") : "";
+      if (r.capa && !ASSET_RE.test(img) && p.capa && typeof p.capa === "object") img = String(p.capa.img || "");
+      if (!s && !(r.capa && ASSET_RE.test(img))) return;
+      var bt = imgAsset(img, "c10-pend-img", r.capa ? "Ver a capa" : "Ver o slide " + r.n, lstF);
+      var tx = s && String(s.texto || "").trim() ? h("p",{class:"txt"}, comColchetes(String(s.texto))) : h("p",{class:"txt muted",text:"Sem texto neste slide."});
+      partes.push(h("div",{class:"c10-pend-parte" + (bt ? "" : " c10-so-txt")}, bt,
+        h("div",{class:"c10-pend-ptxt"}, h("span",{class:"c10-pend-prot",text:r.capa ? "Capa (slide 1)" : "Slide " + r.n}), tx)));
+    } else {
+      var nome = r.tipo === "legenda" ? "Legenda" : "Primeiro comentário";
+      var v = String((r.tipo === "legenda" ? p.legenda : p.primeiroComentario) || "");
+      if (!v.trim()) return;
+      var tr = trechoPend(v), cx = h("div",{class:"c10-pend-ptxt"}, h("span",{class:"c10-pend-prot",text:nome + (tr.parcial ? " (" + tr.parcial + ")" : "")}));
+      tr.ps.forEach(function(x){ cx.append(h("p",{class:"txt"}, comColchetes(x))); });
+      partes.push(h("div",{class:"c10-pend-parte c10-so-txt"}, cx));
+    }
+  });
+  if (!partes.length) return null;
+  var box = h("div",{class:"c10-pend-ctx"}, h("p",{class:"c10-pend-ctx-tit",text:"Como está hoje"}));
+  partes.forEach(function(x){ box.append(x); });
+  return box;
+}
 function blocoPendencias(p){
   var itens = pendValidas(p);
   if (!itens.length) return null;
   var abertas = itens.filter(function(x){ return !x.ok; }).length;
   var box = h("div",{class:"c10-pend",role:"group","aria-labelledby":"c10-pend-tit"});
   box.append(h("h3",{id:"c10-pend-tit",text:"Pendências deste post (" + abertas + (abertas === 1 ? " aberta" : " abertas") + " de " + itens.length + ")"}));
-  box.append(h("p",{class:"muted c10-pend-dica",text:"Responda o que está entre colchetes e anexe os prints ou fotos que faltam na arte. Cada resposta é salva quando você sai do campo."}));
-  var ol = h("ol",{class:"c10-pend-lista"});
+  box.append(h("p",{class:"muted c10-pend-dica",text:"Cada pendência mostra o slide como está hoje. O que falta aparece destacado entre colchetes no texto. Responda e anexe os prints ou fotos que faltam; cada resposta é salva quando você sai do campo."}));
+  var ol = h("ol",{class:"c10-pend-lista"}), lstF = listaFeed(p);
   itens.forEach(function(it, i){
     var k = chavePend(p.id, it.id), fid = "c10-pend-" + i;
     var li = h("li",{class:"c10-pend-item" + (it.ok ? " c10-pend-ok" : "")});
     li.append(h("p",{class:"c10-pend-txt",id:fid + "-t",text:String(it.texto || "")}));
+    var ctx = contextoPend(p, it.texto, lstF); if (ctx) li.append(ctx);
     var ta = h("textarea",{id:fid + "-r",rows:"3","data-foco":"pend-r:" + k,"aria-describedby":fid + "-t",placeholder:"Escreva a resposta. Para anexar um print, cole aqui com Ctrl+V."});
     ta.value = RASC_PEND[k] != null ? RASC_PEND[k] : String(it.resposta || "");
     ta.addEventListener("input", function(){ RASC_PEND[k] = ta.value; if (EST_PEND[k] && EST_PEND[k].t === "Salvo") estadoPend(k, ""); });
@@ -12496,7 +12579,7 @@ function detalheFeed(box, p, id){
   box.append(painel);
   var pend = blocoPendencias(p); if (pend) box.append(pend);
   var post = h("div",{class:"post"});
-  if (p.gancho) post.append(bloco("Gancho", h("p",{class:"txt",text:String(p.gancho)}), "gancho"));
+  if (p.gancho) post.append(bloco("Gancho", h("p",{class:"txt"}, comColchetes(String(p.gancho))), "gancho"));
   if (p.formato === "Reels"){
     if (p.roteiro) post.append(bloco("Roteiro (fala)", h("p",{class:"txt",text:String(p.roteiro)})));
     if (p.roteiroEdicao) post.append(bloco("Roteiro de edição", md(p.roteiroEdicao)));
@@ -12509,14 +12592,14 @@ function detalheFeed(box, p, id){
     var ol = h("ol",{class:"slides"});
     p.slides.forEach(function(s, i){
       s = s && typeof s === "object" ? s : {texto:String(s||"")};
-      var li = h("li",{class:"slide"}, h("div",{class:"c10-n",text:String(i+1)}), h("p",{class:"txt",text:String(s.texto||"")}), imgAsset(s.img, "slide-img", "Ver o slide " + (i+1), lstF));
+      var li = h("li",{class:"slide"}, h("div",{class:"c10-n",text:String(i+1)}), h("p",{class:"txt"}, comColchetes(String(s.texto||""))), imgAsset(s.img, "slide-img", "Ver o slide " + (i+1), lstF));
       if (ASSET_RE.test(String(s.img||""))){ var ac = h("div",{class:"acoes"}); acoesImagem(ac, {col:"feed", id:p.id, n:i+1, img:String(s.img), rot:"Slide " + (i+1)}, p); li.append(ac); }
       ol.append(li);
     });
     post.append(h("div",null, h("p",{class:"semana",text:"Slides (" + p.slides.length + ")"}), ol));
   }
-  if (p.legenda){ var ac = h("div",{class:"acoes",style:"margin-top:8px"}, botaoCopiar("Copiar legenda", String(p.legenda))); post.append(bloco("Legenda", h("div",null, h("p",{class:"txt",text:String(p.legenda)}), ac))); }
-  if (p.primeiroComentario) post.append(bloco("Primeiro comentário", h("p",{class:"txt",text:String(p.primeiroComentario)})));
+  if (p.legenda){ var ac = h("div",{class:"acoes",style:"margin-top:8px"}, botaoCopiar("Copiar legenda", String(p.legenda))); post.append(bloco("Legenda", h("div",null, h("p",{class:"txt"}, comColchetes(String(p.legenda))), ac))); }
+  if (p.primeiroComentario) post.append(bloco("Primeiro comentário", h("p",{class:"txt"}, comColchetes(String(p.primeiroComentario)))));
   if (p.cta) post.append(bloco("Chamada", h("p",{class:"txt",text:String(p.cta)})));
   var datas = [p.waEnviadoEm ? "Enviado ao grupo: " + String(p.waEnviadoEm).slice(0,10).split("-").reverse().join("/") : null, p.agendadoEm ? "Agendado em: " + String(p.agendadoEm).slice(0,10).split("-").reverse().join("/") : null, p.postadoEm ? "Postado em: " + String(p.postadoEm).slice(0,10).split("-").reverse().join("/") : null].filter(Boolean);
   if (p.detalhe || datas.length) post.append(bloco("Observações", h("p",{class:"txt muted",text:[p.detalhe].concat(datas).filter(Boolean).join("\n")})));
