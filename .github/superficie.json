@@ -33,7 +33,9 @@
         "function acInput(",
         "function acSelect(",
         "function asCarregar(",
-        "id=\"panel-assin\""
+        "id=\"panel-assin\"",
+        "function anunciosAbrir(",
+        "id=\"panel-anuncios\""
       ]
     },
     "index.js": {

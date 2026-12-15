@@ -769,6 +769,7 @@ body[data-tema="light"] .main-tab.active{background:rgba(217,51,58,.08)}
   <div class="side-group">Análise</div>
   <button class="main-tab" id="tab-dash">📊 Dash de emissões</button>
   <button class="main-tab" id="tab-assin">🧾 Assinaturas</button>
+  <button class="main-tab" id="tab-anuncios">📈 Anúncios</button>
   <div class="side-group">Ferramentas</div>
   <button class="main-tab" id="tab-buscavoos">🔎 Buscar voos</button>
   <div class="side-group">Relacionamento</div>
@@ -2078,6 +2079,9 @@ body[data-tema="light"] #panel-conteudo{--ok:#1f8a5b;--warn:#b26a00}
   </div>
 </div>
 
+<!-- ══ PAINEL ANÚNCIOS (tela servida pelo proxy: painel-cdv/anuncios-ui.js) ══ -->
+<div class="main-panel" id="panel-anuncios"><div id="anuncios-raiz"></div></div>
+
 <!-- ══ PAINEL GRUPOS (administracao) ══ -->
 <div class="main-panel" id="panel-gradm">
   <div class="card">
@@ -2327,7 +2331,7 @@ body[data-tema="light"] #panel-conteudo{--ok:#1f8a5b;--warn:#b26a00}
   var PROXY = 'https://cdv-proxy-production.up.railway.app';
   var ROTAS = ['/ofertas/aprovar','/ofertas/aprovar-e-enviar','/ofertas/enviar','/ofertas/publicar','/ofertas/rejeitar','/ofertas/rejeitar-todas','/ofertas/mensagem/','/passagens/excluir','/hubla/assinaturas/sincronizar','/ofertas/prorrogar','/hubla/painel/excecoes','/hubla/painel/excecoes/excluir','/hubla/painel/retirar-acesso','/hubla/regras-acesso','/hubla/regras-acesso/simular','/hubla/regras-acesso/aplicar','/hubla/grupos-remocao/config','/hubla/grupos-remocao/retomar','/hubla/grupos-remocao/rodar','/hubla/grupos-remocao/excecao','/hubla/grupos-clube','/hubla/painel/ajustes','/hubla/painel/ajustes/excluir','/balcao/verificacoes/status','/balcao/verificacoes/telefone','/balcao/verificacoes/sugestao','/balcao/vincular','/notas/','/redes/'];
   // Leituras de conteúdo (desde 13/10/2026 também exigem a chave).
-  var ROTAS_GET = ['/conteudo/','/ofertas/mensagem/','/ofertas/pendentes','/ofertas/enviadas','/passagens/listar','/voos/precos','/hubla/assinaturas','/hubla/grupos-auditoria','/hubla/painel/sem-assinatura','/hubla/painel/excecoes','/hubla/regras-acesso','/hubla/grupos-remocao','/hubla/grupos-clube','/hubla/painel/ajustes','/hubla/contatos','/hubla/contatos/relatorio','/balcao/verificacoes','/balcao/grupo','/balcao/arquivo/','/notas/','/redes/'];
+  var ROTAS_GET = ['/conteudo/','/ofertas/mensagem/','/ofertas/pendentes','/ofertas/enviadas','/passagens/listar','/voos/precos','/hubla/assinaturas','/hubla/grupos-auditoria','/hubla/painel/sem-assinatura','/hubla/painel/excecoes','/hubla/regras-acesso','/hubla/grupos-remocao','/hubla/grupos-clube','/hubla/painel/ajustes','/hubla/contatos','/hubla/contatos/relatorio','/balcao/verificacoes','/balcao/grupo','/balcao/arquivo/','/notas/','/redes/','/anuncios'];
   var _orig = window.fetch.bind(window);
   function lerChave(){
     var k = '';
@@ -4628,7 +4632,7 @@ function toggleSidebar(forcar) {
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') toggleSidebar(false); });
 
 function switchMain(name) {
-  ['oferta','milhas','alertas','enviadas','dash','assin','buscavoos','ofertas','campanha','entrada','disparos','balcao','conteudo','notas','gradm','config'].forEach(function(id) {
+  ['oferta','milhas','alertas','enviadas','dash','assin','anuncios','buscavoos','ofertas','campanha','entrada','disparos','balcao','conteudo','notas','gradm','config'].forEach(function(id) {
     document.getElementById('tab-'+id).classList.toggle('active', id===name);
     document.getElementById('panel-'+id).classList.toggle('active', id===name);
   });
@@ -4640,6 +4644,7 @@ function switchMain(name) {
   if (name === 'enviadas') carregarEnviadasHoje();
   if (name === 'dash') carregarDashEmissoes();
   if (name === 'assin') asAbrir();
+  if (name === 'anuncios') anunciosAbrir();
   if (name === 'ofertas') carregarOfertasPendentes();
   if (name === 'campanha') campAoAbrir();
   if (name === 'entrada') reAoAbrir();
@@ -4654,7 +4659,7 @@ function switchMain(name) {
 }
 
 // Refresh: reabre a aba que estava no endereço (#aba) em vez da página inicial
-var ABAS_MAIN = ['oferta','milhas','alertas','enviadas','dash','assin','buscavoos','ofertas','campanha','entrada','disparos','balcao','conteudo','notas','gradm','config'];
+var ABAS_MAIN = ['oferta','milhas','alertas','enviadas','dash','assin','anuncios','buscavoos','ofertas','campanha','entrada','disparos','balcao','conteudo','notas','gradm','config'];
 function abaDoEndereco() {
   var h = (location.hash || '').replace(/^#/, '');
   return ABAS_MAIN.indexOf(h) >= 0 ? h : '';
@@ -11187,6 +11192,26 @@ function ggAbrir() {
   document.head.appendChild(s);
 }
 
+// Anúncios da Meta (desde 15/12/2026): a tela é servida pelo proxy e é a mesma nos
+// painéis CDV e Tica Promos (painel-cdv/anuncios-ui.js) — uma implementação só.
+function anunciosAbrir() {
+  var el = document.getElementById('anuncios-raiz');
+  if (!el) return;
+  var abrir = function() { window.AnunciosMeta.abrir(el, { painel: 'cdv', proxy: CDV_PROXY }); };
+  if (window.AnunciosMeta) { abrir(); return; }
+  if (document.getElementById('anuncios-script')) return;
+  el.textContent = 'Carregando…';
+  var s = document.createElement('script');
+  s.id = 'anuncios-script';
+  s.src = CDV_PROXY + '/anuncios/ui.js';
+  s.onload = abrir;
+  s.onerror = function() {
+    s.remove();
+    el.innerHTML = 'Não consegui carregar a tela de anúncios do servidor. <button class="camp-mini" onclick="anunciosAbrir()">Tentar de novo</button>';
+  };
+  document.head.appendChild(s);
+}
+
 // ══ TEMA ══
 function aplicarTema(t) {
   document.body.setAttribute('data-tema', t);
@@ -11210,6 +11235,7 @@ window.addEventListener('DOMContentLoaded', function() {
   document.getElementById('tab-enviadas').addEventListener('click', function(){ switchMain('enviadas'); });
   document.getElementById('tab-dash').addEventListener('click', function(){ switchMain('dash'); });
   document.getElementById('tab-assin').addEventListener('click', function(){ switchMain('assin'); });
+  document.getElementById('tab-anuncios').addEventListener('click', function(){ switchMain('anuncios'); });
   document.getElementById('tab-buscavoos').addEventListener('click', function(){ switchMain('buscavoos'); });
   document.getElementById('tab-ofertas').addEventListener('click', function(){ switchMain('ofertas'); });
   document.getElementById('tab-campanha').addEventListener('click', function(){ switchMain('campanha'); });
