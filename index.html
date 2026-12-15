@@ -1301,6 +1301,31 @@ body[data-tema="light"] #panel-conteudo{--ok:#1f8a5b;--warn:#b26a00}
 #panel-conteudo .prod-item.atraso{border-color:var(--coral);border-left-color:var(--coral);background:color-mix(in srgb,var(--coral) 10%,var(--surface))}
 #panel-conteudo .prod-item .c10-alerta{flex-basis:100%;font-size:12.5px;font-weight:700;color:var(--coral)}
 #panel-conteudo .prod-aviso{max-width:860px;margin:0 0 14px;padding:10px 14px;border-radius:8px;background:var(--surface);border-left:4px solid var(--coral);font-weight:600}
+#panel-conteudo .prod-item .c10-pend-n{font-size:12px;font-weight:700;color:var(--warn)}
+/* Pendências do post (colchetes e artes a completar) */
+#panel-conteudo .c10-pend{max-width:720px;margin:0 0 18px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:12px;padding:12px 16px}
+#panel-conteudo .c10-pend h3{font-size:16px;margin:0 0 4px}
+#panel-conteudo .c10-pend-dica{margin:0 0 10px;font-size:13px}
+#panel-conteudo .c10-pend-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+#panel-conteudo .c10-pend-item{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+#panel-conteudo .c10-pend-item.c10-pend-ok{opacity:.55}
+#panel-conteudo .c10-pend-txt{margin:0;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}
+#panel-conteudo .c10-pend-rot{font-size:12px;font-weight:600;color:var(--muted)}
+#panel-conteudo .c10-pend textarea{display:block;width:100%;box-sizing:border-box;min-height:72px;resize:vertical;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background-color:var(--surface);font-size:14px;line-height:1.5}
+#panel-conteudo .c10-pend .acoes{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+#panel-conteudo .c10-pend .c10-btn{min-height:36px}
+#panel-conteudo .c10-pend-msg{font-size:12.5px;color:var(--muted)}
+#panel-conteudo .c10-pend-msg.c10-erro{color:var(--coral);font-weight:600}
+#panel-conteudo .c10-pend-anexos{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+#panel-conteudo .c10-pend-anexos li{position:relative}
+#panel-conteudo .c10-pend-mini{display:block;width:72px;height:72px;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+#panel-conteudo .c10-pend-tira{position:absolute;top:-8px;right:-8px;width:28px;height:28px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:18px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+#panel-conteudo .c10-pend-tira:disabled{opacity:.5;cursor:default}
+#panel-conteudo .c10-pend-regerar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+#panel-conteudo .c10-pend-regerar p{margin:0;font-size:13.5px}
+#panel-conteudo .c10-pend-pedido{font-weight:600;color:var(--ink)}
+#panel-conteudo .c10-pend-feito{flex-basis:100%}
+@media (max-width:560px){#panel-conteudo .c10-pend{padding:10px 12px}#panel-conteudo .c10-pend-item{padding:10px}}
 /* Dispositivos */
 #panel-conteudo .busca{max-width:420px;margin-bottom:14px}
 #panel-conteudo .cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
@@ -12010,7 +12035,7 @@ function postDe(id){ return feed.filter(function(x){ return x.id === id; })[0] |
 function maisDias(id, n){ var d = dt(id); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
 function diaDeFeed(id){ return DIAS_FEED.indexOf(dt(id).getDay()) >= 0; }
 function vago(id){ return diaDeFeed(id) && id >= hojeId() && !postDe(id); }
-function seloFeed(p){ var c = p.formato === "Carrossel" ? "▦ " : "▶ "; return c + (p.formato || "Post") + " · " + (p.status || "Roteirizado"); }
+function seloFeed(p){ var c = p.formato === "Carrossel" ? "▦ " : "▶ ", n = pendAbertas(p); return c + (p.formato || "Post") + " · " + (p.status || "Roteirizado") + (n ? " · " + n + " pend." : ""); }
 function vazioTotal(){ return ["dias","feed","ideias"].every(function(c){ var s = colEstado(c); return s.carregada && !s.docs.length; }); }
 /* Dias que aparecem no calendário, conforme o filtro Stories / Feed / Ambos. */
 function idsDoCalendario(){
@@ -12114,6 +12139,7 @@ function partes(t){
 function renderDetalhe(forcar){
   var box = DET;
   if (!forcar && box.contains(document.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)){ pendente = true; return; }
+  var foco = focoDetalhe(box);
   pendente = false; box.textContent = "";
   if (fechado || !sel || !ID_RE.test(sel)) return;
   var d = diaDe(sel), p = postDe(sel);
@@ -12129,6 +12155,24 @@ function renderDetalhe(forcar){
   else if (d) detalheStories(corpo, d);
   else corpo.append(h("div",{class:"c10-vazio"}, h("b",{text:"Sem sequência de stories neste dia. "}), "Peça ao Claude para roteirizar este dia quando ele estiver chegando."));
   lazyImgs();
+  restauraFoco(box, foco);
+}
+/* Campo com data-foco (pendências do post) volta a ter o foco e o cursor depois de um redesenho
+   forçado (ex.: atualizaDoc salvou outro item enquanto a pessoa digitava neste). */
+function focoDetalhe(box){
+  var a = document.activeElement;
+  if (!a || !box.contains(a) || !a.hasAttribute("data-foco")) return null;
+  var f = {k: a.getAttribute("data-foco")};
+  if (a.tagName === "TEXTAREA"){ f.s = a.selectionStart; f.e = a.selectionEnd; f.top = a.scrollTop; }
+  return f;
+}
+function restauraFoco(box, f){
+  if (!f) return;
+  var alvo = null;
+  Array.prototype.some.call(box.querySelectorAll("[data-foco]"), function(x){ if (x.getAttribute("data-foco") === f.k){ alvo = x; return true; } return false; });
+  if (!alvo || alvo.disabled) return;
+  alvo.focus({preventScroll: true});
+  if (alvo.tagName === "TEXTAREA" && f.s != null){ try { alvo.setSelectionRange(Math.min(f.s, alvo.value.length), Math.min(f.e, alvo.value.length)); } catch(e){} alvo.scrollTop = f.top || 0; }
 }
 function detalheStories(box, d){
   var ref = db.doc("dias/" + d.id), cor = COR[d.frente] || "var(--line)";
@@ -12256,6 +12300,180 @@ function prazoDe(p){
 }
 function prazoVencido(p){ var pz = prazoDe(p); return !!(pz && (p.status || "Roteirizado") === "Roteirizado" && pz.id <= hojeId()); }
 function lista(itens){ var ul = h("ul"); itens.forEach(function(t){ if (t != null && String(t).trim()) ul.append(h("li",{text:String(t)})); }); return ul; }
+/* ---------- pendências do post: trechos entre colchetes e artes a completar ---------- */
+/* p.pendencias = [{id, texto, resposta?, anexos?: [idImagem], ok?}]. Cada gravação parte do documento
+   atual (docAtual), troca só o item pelo id e manda o array inteiro por atualizaDoc. O texto digitado
+   fica em RASC_PEND até ser salvo, para não se perder num redesenho. */
+var RASC_PEND = {}, EST_PEND = {}, VOO_PEND = {};
+function pendValidas(p){ return p && Array.isArray(p.pendencias) ? p.pendencias.filter(function(x){ return objPuro(x) && x.id != null && String(x.id) !== ""; }) : []; }
+function pendAbertas(p){ return pendValidas(p).filter(function(x){ return !x.ok; }).length; }
+/* ISO → "DD/MM às HH:MM" no horário de São Paulo (-03:00 fixo). */
+function dataHoraSP(iso){
+  var t = Date.parse(String(iso || "")); if (isNaN(t)) return null;
+  var d = new Date(t - 3*3600*1000), z = function(n){ return String(n).padStart(2,"0"); };
+  return z(d.getUTCDate()) + "/" + z(d.getUTCMonth()+1) + " às " + z(d.getUTCHours()) + ":" + z(d.getUTCMinutes());
+}
+function chavePend(postId, itemId){ return postId + "|" + itemId; }
+function noPend(attr, k){ var r = null; Array.prototype.some.call(DET.querySelectorAll("[" + attr + "]"), function(x){ if (x.getAttribute(attr) === k){ r = x; return true; } return false; }); return r; }
+function estadoPend(k, t, erro, some){
+  if (t) EST_PEND[k] = {t: t, erro: !!erro}; else delete EST_PEND[k];
+  var s = noPend("data-pend-msg", k);
+  if (s){ s.textContent = t || ""; s.classList.toggle("c10-erro", !!erro); }
+  if (some) setTimeout(function(){ if (EST_PEND[k] && EST_PEND[k].t === t) estadoPend(k, ""); }, 2500);
+}
+/* Grava o item idItem do post, com mexe(cópia do item) aplicado. */
+function gravaPend(postId, idItem, mexe){
+  var atual = docAtual("feed", postId);
+  if (!atual || !Array.isArray(atual.pendencias)) return Promise.reject(erroDe("documento não encontrado"));
+  var achou = false;
+  var nova = atual.pendencias.map(function(x){
+    if (!objPuro(x) || String(x.id) !== String(idItem)) return x;
+    achou = true; var c = Object.assign({}, x); mexe(c); return c;
+  });
+  if (!achou) return Promise.reject(erroDe("pendência não encontrada"));
+  return atualizaDoc("feed", postId, {pendencias: nova});
+}
+function salvaResposta(postId, idItem, valor){
+  var k = chavePend(postId, idItem), it = pendValidas(docAtual("feed", postId)).filter(function(x){ return String(x.id) === String(idItem); })[0];
+  if (!it) return;
+  if (String(it.resposta || "") === valor){ if (RASC_PEND[k] === valor) delete RASC_PEND[k]; return; }
+  if (VOO_PEND[k] === valor) return;
+  VOO_PEND[k] = valor; estadoPend(k, "Salvando…");
+  gravaPend(postId, idItem, function(c){ if (valor) c.resposta = valor; else delete c.resposta; }).then(function(){
+    if (VOO_PEND[k] === valor) delete VOO_PEND[k];
+    if (RASC_PEND[k] === valor) delete RASC_PEND[k];
+    estadoPend(k, "Salvo", false, true);
+  }, function(e){
+    if (VOO_PEND[k] === valor) delete VOO_PEND[k];
+    estadoPend(k, "Não consegui salvar" + (e && e.code ? " (" + e.code + ")" : "") + ". O texto continua aqui: saia do campo para tentar de novo.", true);
+  });
+}
+/* Print do iPhone (HEIC) e outros formatos viram PNG; PNG, JPG, WebP e GIF sobem como vieram. */
+function imagemSubivel(f){
+  if (/^image\/(png|jpeg|webp|gif)$/.test(f.type)) return Promise.resolve(f);
+  return createImageBitmap(f).then(function(bmp){
+    var cv = document.createElement("canvas"); cv.width = bmp.width; cv.height = bmp.height;
+    cv.getContext("2d").drawImage(bmp, 0, 0); if (bmp.close) bmp.close();
+    return canvasBlob(cv, "image/png");
+  }, function(){ throw erroDe("formato de imagem não suportado"); });
+}
+function anexaPend(postId, idItem, arquivos){
+  var k = chavePend(postId, idItem), kv = k + "|img";
+  var imgs = Array.prototype.filter.call(arquivos || [], function(f){ return f && /^image\//.test(f.type || ""); });
+  if (!imgs.length){ estadoPend(k, "Escolha um arquivo de imagem.", true); return; }
+  if (VOO_PEND[kv]) return;
+  VOO_PEND[kv] = true;
+  var ba = noPend("data-pend-anexar", k); if (ba) ba.disabled = true;
+  var ids = [], falhas = 0, seq = Promise.resolve();
+  imgs.forEach(function(f, i){
+    seq = seq.then(function(){
+      estadoPend(k, imgs.length > 1 ? "Enviando a imagem " + (i+1) + " de " + imgs.length + "…" : "Enviando a imagem…");
+      return imagemSubivel(f).then(function(b){ return sobeImagem(b).then(function(id){ if (ids.indexOf(id) < 0) ids.push(id); IMG_BLOB.set(id, Promise.resolve(b)); }); })
+        .catch(function(){ falhas++; });
+    });
+  });
+  seq.then(function(){
+    if (!ids.length) throw erroDe(falhas > 1 ? "nenhuma imagem subiu" : "a imagem não subiu");
+    estadoPend(k, "Guardando…");
+    return gravaPend(postId, idItem, function(c){
+      var a = Array.isArray(c.anexos) ? c.anexos.slice() : [];
+      ids.forEach(function(id){ if (a.indexOf(id) < 0) a.push(id); });
+      c.anexos = a;
+    });
+  }).then(function(){
+    var t = (ids.length > 1 ? ids.length + " imagens anexadas" : "Imagem anexada") + (falhas ? ". " + falhas + (falhas > 1 ? " não subiram" : " não subiu") + ": tente de novo." : "");
+    estadoPend(k, t, !!falhas, !falhas);
+  }, function(e){
+    estadoPend(k, "Não consegui anexar" + (e && e.code ? " (" + e.code + ")" : "") + ". Tente de novo.", true);
+  }).then(function(){
+    delete VOO_PEND[kv];
+    var b2 = noPend("data-pend-anexar", k); if (b2) b2.disabled = false;
+  });
+}
+function removeAnexo(postId, idItem, idImg, bt){
+  var k = chavePend(postId, idItem);
+  bt.disabled = true; estadoPend(k, "Removendo…");
+  gravaPend(postId, idItem, function(c){
+    var a = (Array.isArray(c.anexos) ? c.anexos : []).filter(function(x){ return String(x) !== idImg; });
+    if (a.length) c.anexos = a; else delete c.anexos;
+  }).then(function(){ estadoPend(k, "Anexo removido", false, true); }, function(e){
+    bt.disabled = false; estadoPend(k, "Não consegui remover" + (e && e.code ? " (" + e.code + ")" : "") + ". Tente de novo.", true);
+  });
+}
+function marcaResolvida(postId, idItem, ok, ck){
+  var k = chavePend(postId, idItem);
+  gravaPend(postId, idItem, function(c){ if (ok) c.ok = true; else delete c.ok; }).then(function(){ estadoPend(k, ok ? "Marcada como resolvida" : "Reaberta", false, true); }, function(e){
+    ck.checked = !ok; estadoPend(k, "Não consegui salvar" + (e && e.code ? " (" + e.code + ")" : "") + ". Tente de novo.", true);
+  });
+}
+function pedeRegerar(postId, bt, pedir){
+  bt.disabled = true; bt.textContent = pedir ? "Pedindo…" : "Cancelando…";
+  atualizaDoc("feed", postId, {regerar: pedir ? {pedidoEm: new Date().toISOString()} : null}).catch(function(e){
+    bt.disabled = false; bt.textContent = pedir ? "Pedir para regerar as imagens" : "Cancelar pedido";
+    aviso("Não consegui " + (pedir ? "registrar o pedido" : "cancelar o pedido") + (e && e.code ? " (" + e.code + ")" : "") + ". Tente de novo em instantes.");
+  });
+}
+function blocoPendencias(p){
+  var itens = pendValidas(p);
+  if (!itens.length) return null;
+  var abertas = itens.filter(function(x){ return !x.ok; }).length;
+  var box = h("div",{class:"c10-pend",role:"group","aria-labelledby":"c10-pend-tit"});
+  box.append(h("h3",{id:"c10-pend-tit",text:"Pendências deste post (" + abertas + (abertas === 1 ? " aberta" : " abertas") + " de " + itens.length + ")"}));
+  box.append(h("p",{class:"muted c10-pend-dica",text:"Responda o que está entre colchetes e anexe os prints ou fotos que faltam na arte. Cada resposta é salva quando você sai do campo."}));
+  var ol = h("ol",{class:"c10-pend-lista"});
+  itens.forEach(function(it, i){
+    var k = chavePend(p.id, it.id), fid = "c10-pend-" + i;
+    var li = h("li",{class:"c10-pend-item" + (it.ok ? " c10-pend-ok" : "")});
+    li.append(h("p",{class:"c10-pend-txt",id:fid + "-t",text:String(it.texto || "")}));
+    var ta = h("textarea",{id:fid + "-r",rows:"3","data-foco":"pend-r:" + k,"aria-describedby":fid + "-t",placeholder:"Escreva a resposta. Para anexar um print, cole aqui com Ctrl+V."});
+    ta.value = RASC_PEND[k] != null ? RASC_PEND[k] : String(it.resposta || "");
+    ta.addEventListener("input", function(){ RASC_PEND[k] = ta.value; if (EST_PEND[k] && EST_PEND[k].t === "Salvo") estadoPend(k, ""); });
+    function salva(){ salvaResposta(p.id, it.id, ta.value); }
+    ta.addEventListener("change", salva); ta.addEventListener("blur", salva);
+    ta.addEventListener("paste", function(e){
+      var fs = e.clipboardData && e.clipboardData.files ? Array.prototype.filter.call(e.clipboardData.files, function(f){ return /^image\//.test(f.type || ""); }) : [];
+      if (!fs.length) return;
+      e.preventDefault(); anexaPend(p.id, it.id, fs);
+    });
+    li.append(h("label",{class:"c10-pend-rot",for:fid + "-r",text:"Sua resposta"}), ta);
+    var anexos = Array.isArray(it.anexos) ? it.anexos.map(String).filter(function(x){ return ASSET_RE.test(x); }) : [];
+    if (anexos.length){
+      var rots = anexos.map(function(_, j){ return "Anexo " + (j+1); }), gal = h("ul",{class:"c10-pend-anexos"});
+      anexos.forEach(function(aid, j){
+        var bx = h("button",{type:"button",class:"c10-pend-tira","data-foco":"pend-x:" + k + ":" + aid,"aria-label":"Remover o anexo " + (j+1),title:"Remover o anexo",text:"×"});
+        bx.addEventListener("click", function(){ removeAnexo(p.id, it.id, aid, bx); });
+        gal.append(h("li",null, h("button",{type:"button",class:"c10-pend-mini","aria-label":"Ver o anexo " + (j+1),onclick:function(){ abreLb(aid, anexos, rots); }}, imgEl(aid)), bx));
+      });
+      li.append(gal);
+    }
+    var arq = h("input",{type:"file",accept:"image/*",multiple:true,hidden:true,"aria-hidden":"true",tabindex:"-1"});
+    arq.addEventListener("change", function(){ var fs = Array.prototype.slice.call(arq.files || []); arq.value = ""; if (fs.length) anexaPend(p.id, it.id, fs); });
+    var ba = h("button",{type:"button",class:"c10-btn","data-pend-anexar":k,"data-foco":"pend-a:" + k,disabled:!!VOO_PEND[k + "|img"],text:"Anexar print ou foto",onclick:function(){ arq.click(); }});
+    var ck = h("input",{type:"checkbox",id:fid + "-ok","data-foco":"pend-ok:" + k,checked:!!it.ok});
+    ck.addEventListener("change", function(){ marcaResolvida(p.id, it.id, ck.checked, ck); });
+    var est = EST_PEND[k];
+    li.append(h("div",{class:"acoes"}, ba, arq, h("label",{class:"chk",for:fid + "-ok"}, ck, "Resolvida"),
+      h("span",{class:"c10-pend-msg" + (est && est.erro ? " c10-erro" : ""),role:"status","data-pend-msg":k,text:est ? est.t : ""})));
+    ol.append(li);
+  });
+  box.append(ol);
+  var rg = h("div",{class:"c10-pend-regerar"});
+  if (objPuro(p.regerar)){
+    var quando = dataHoraSP(p.regerar.pedidoEm);
+    rg.append(h("p",{class:"c10-pend-pedido",text:"Regeração pedida" + (quando ? " em " + quando : "") + ". Avise o Claude na conversa."}));
+    var bc = h("button",{type:"button",class:"c10-btn","data-foco":"pend-regerar:" + p.id,text:"Cancelar pedido"});
+    bc.addEventListener("click", function(){ pedeRegerar(p.id, bc, false); });
+    rg.append(bc);
+  } else {
+    var bp = h("button",{type:"button",class:"c10-btn cheio","data-foco":"pend-regerar:" + p.id,text:"Pedir para regerar as imagens"});
+    bp.addEventListener("click", function(){ pedeRegerar(p.id, bp, true); });
+    rg.append(bp);
+  }
+  var feito = dataHoraSP(p.regeradoEm);
+  if (feito) rg.append(h("p",{class:"muted c10-pend-feito",text:"Imagens regeradas em " + feito}));
+  box.append(rg);
+  return box;
+}
 function detalheFeed(box, p, id){
   if (!p){
     box.append(h("div",{class:"c10-vazio"}, h("b",{text:"Sem post do feed neste dia. "}),
@@ -12276,6 +12494,7 @@ function detalheFeed(box, p, id){
     painel.append(h("label",null,"Gravar até", h("span",{class:"prazo" + (venc ? " atraso" : ""),text:DOW[dt(pz.id).getDay()] + " " + ddmm(pz.id) + (pz.derivado ? " (D-3)" : "") + (venc ? (pz.id === hojeId() ? " · é hoje" : " · passou") : "")})));
   }
   box.append(painel);
+  var pend = blocoPendencias(p); if (pend) box.append(pend);
   var post = h("div",{class:"post"});
   if (p.gancho) post.append(bloco("Gancho", h("p",{class:"txt",text:String(p.gancho)}), "gancho"));
   if (p.formato === "Reels"){
@@ -12345,6 +12564,7 @@ function renderProducao(){
         h("span",{class:"tt",text:p.titulo || "Post sem título"}),
         h("span",{class:"pill",text:p.formato || "Post"}),
         p.pilar ? h("span",{class:"pill",text:p.pilar}) : null,
+        pendAbertas(p) ? h("span",{class:"c10-pend-n",title:"Pendências abertas deste post",text:"· " + pendAbertas(p) + " pend."}) : null,
         venc ? h("span",{class:"c10-alerta",text:"Gravar até " + ddmm(pz.id) + (pz.derivado ? " (D-3)" : "") + (pz.id === hoje ? ": o prazo é hoje" : ": o prazo passou")}) : null);
       ul.append(h("li",null, bt));
     });
