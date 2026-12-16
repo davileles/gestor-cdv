@@ -1246,6 +1246,12 @@ body[data-tema="light"] #panel-conteudo{--ok:#1f8a5b;--warn:#b26a00}
 #panel-conteudo .ideia .tags .pil{border-color:var(--ink);font-weight:700}
 #panel-conteudo .prints{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 #panel-conteudo .print{width:64px;height:64px;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+#panel-conteudo .prints.feed .print{height:80px}
+#panel-conteudo .c10-gem{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+#panel-conteudo .c10-gem .c10-gem-tit{margin:0 0 2px;font-weight:700}
+#panel-conteudo .c10-gem .c10-gem-dica{margin:0 0 8px;font-size:13px}
+#panel-conteudo .c10-gem .c10-gem-completo{margin-top:10px;font-size:13px}
+#panel-conteudo .c10-gem .acoes{margin-top:6px}
 #panel-conteudo .story-img{grid-column:2;display:block;width:160px;aspect-ratio:9/16;padding:0;margin:6px 0 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
 #c10-lb{position:fixed;inset:0;z-index:1000;background:rgba(20,24,34,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
 #c10-lb .c10-lb-palco{position:relative;flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;touch-action:pan-y pinch-zoom}
@@ -12603,6 +12609,9 @@ function detalheFeed(box, p, id){
     painel.append(h("label",null,"Gravar até", h("span",{class:"prazo" + (venc ? " atraso" : ""),text:DOW[dt(pz.id).getDay()] + " " + ddmm(pz.id) + (pz.derivado ? " (D-3)" : "") + (venc ? (pz.id === hojeId() ? " · é hoje" : " · passou") : "")})));
   }
   box.append(painel);
+  var lstTopo = listaFeed(p);
+  if (lstTopo.ids.length) box.append(h("p",{class:"semana",text:"Imagens do post (" + lstTopo.ids.length + ")"}),
+    faixaImgs(lstTopo.ids, lstTopo.rots, function(i){ return "Ver " + (lstTopo.rots[i] || "imagem " + (i+1)); }, "feed"));
   var pend = blocoPendencias(p); if (pend) box.append(pend);
   var post = h("div",{class:"post"});
   if (p.gancho) post.append(bloco("Gancho", h("p",{class:"txt"}, comColchetes(String(p.gancho))), "gancho"));
@@ -12613,7 +12622,20 @@ function detalheFeed(box, p, id){
     if (p.video) post.append(bloco("Vídeo editado (Mac)", h("p",{class:"txt",text:String(p.video)})));
   }
   var capa = p.capa && typeof p.capa === "object" ? p.capa : null, lstF = listaFeed(p);
-  if (capa && (capa.codigo || capa.img)) post.append(bloco("Capa", h("div",null, capa.codigo ? h("span",{class:"capa-cod",text:"Modelo " + capa.codigo}) : null, imgAsset(capa.img, "slide-img", "Ver a capa", lstF))));
+  var gem = capa && !capa.foto ? capa.pedidoGem : null, gemCurto = "", gemCompleto = "";
+  if (typeof gem === "string") gemCurto = gem.trim();
+  else if (gem && typeof gem === "object"){ gemCurto = String(gem.curto || "").trim(); gemCompleto = String(gem.completo || "").trim(); }
+  var blocoGem = null;
+  if (gemCurto || gemCompleto){
+    blocoGem = h("div",{class:"c10-gem"},
+      h("p",{class:"c10-gem-tit",text:"Foto da capa: pedido para a Gem"}),
+      h("p",{class:"muted c10-gem-dica",text:"Abra a Gem \"Gerador de capas de IA\", cole o pedido curto e não anexe foto (as de referência já ficam na Gem). Se a Gem pedir mais detalhe, use o prompt completo."}),
+      gemCurto ? h("p",{class:"txt",text:gemCurto}) : null,
+      gemCurto ? h("div",{class:"acoes"}, botaoCopiar("Copiar pedido curto", gemCurto)) : null,
+      gemCompleto ? h("p",{class:"txt muted c10-gem-completo",text:gemCompleto}) : null,
+      gemCompleto ? h("div",{class:"acoes"}, botaoCopiar("Copiar prompt completo", gemCompleto)) : null);
+  }
+  if (capa && (capa.codigo || capa.img || blocoGem)) post.append(bloco("Capa", h("div",null, capa.codigo ? h("span",{class:"capa-cod",text:"Modelo " + capa.codigo}) : null, imgAsset(capa.img, "slide-img", "Ver a capa", lstF), blocoGem)));
   if (Array.isArray(p.slides) && p.slides.length){
     var ol = h("ol",{class:"slides"});
     p.slides.forEach(function(s, i){
@@ -13226,8 +13248,12 @@ function prints(x, rotulo){
   var ids = Array.isArray(x.prints) ? x.prints.filter(function(p){ return ASSET_RE.test(String(p)); }).map(String) : [];
   if (!ids.length) return null;
   var rots = ids.map(function(_, i){ return rotulo ? rotulo(i) : ""; });
-  var box = h("div",{class:"prints"});
-  ids.forEach(function(id, i){ box.append(h("button",{type:"button",class:"print","aria-label":"Ver print " + (i+1),onclick:function(){ abreLb(id, ids, rots); }}, imgEl(id))); });
+  return faixaImgs(ids, rots, function(i){ return "Ver print " + (i+1); });
+}
+/* Faixa de miniaturas que abrem o lightbox na sequência inteira (prints dos stories, imagens do post do feed). */
+function faixaImgs(ids, rots, aria, cls){
+  var box = h("div",{class:"prints" + (cls ? " " + cls : "")});
+  ids.forEach(function(id, i){ box.append(h("button",{type:"button",class:"print","aria-label":aria(i),onclick:function(){ abreLb(id, ids, rots); }}, imgEl(id))); });
   return box;
 }
 function fechaLb(){
