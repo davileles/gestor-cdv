@@ -1211,15 +1211,25 @@ body[data-tema="light"] #panel-conteudo{--ok:#1f8a5b;--warn:#b26a00}
 #panel-conteudo .bloco>strong{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 #panel-conteudo .bloco .txt{white-space:pre-line;margin:0}
 #panel-conteudo .bloco ul{margin:0;padding-left:20px}
-#panel-conteudo .gancho{font-size:17px;font-weight:600;border-left:4px solid var(--coral)}
 #panel-conteudo .prazo{font-weight:700;color:var(--ink);font-size:14px}
 #panel-conteudo .prazo.atraso{color:var(--coral)}
-#panel-conteudo .slides{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-#panel-conteudo .slide{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:grid;grid-template-columns:44px 1fr;gap:4px 12px}
-#panel-conteudo .slide .c10-n{font-family:var(--display);font-weight:900;font-size:28px;line-height:.9;color:var(--blue)}
-#panel-conteudo .slide .txt{white-space:pre-line;margin:0}
-#panel-conteudo .slide .acoes{grid-column:2;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
-#panel-conteudo .slide-img{grid-column:2;display:block;width:200px;aspect-ratio:4/5;padding:0;margin:6px 0 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+/* Detalhe do post do feed: resumo, cartões dos slides (capa primeiro) com as pendências de cada um */
+#panel-conteudo .c10-resumo{max-width:880px;margin:-4px 0 12px;font-size:15.5px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+#panel-conteudo .c10-resumo>strong{font-weight:700;color:var(--muted)}
+#panel-conteudo .post.c10-post{max-width:880px}
+#panel-conteudo .c10-cards{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+#panel-conteudo .c10-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:0}
+#panel-conteudo .c10-card-cab{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}
+#panel-conteudo .c10-card-n{font-family:var(--display);font-weight:900;font-size:28px;line-height:.9;color:var(--blue)}
+#panel-conteudo .c10-card-cab h3{margin:0;font:700 15px/1.3 var(--body);text-transform:none;letter-spacing:0}
+#panel-conteudo .c10-card-corpo{display:grid;grid-template-columns:220px minmax(0,1fr);gap:10px 16px;align-items:start;min-width:0}
+#panel-conteudo .c10-card-corpo.c10-so-txt{grid-template-columns:minmax(0,1fr)}
+#panel-conteudo .c10-card-img{display:block;width:220px;aspect-ratio:4/5;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);cursor:zoom-in}
+#panel-conteudo .c10-card-dir{min-width:0;display:flex;flex-direction:column;gap:10px}
+#panel-conteudo .c10-card-dir>.txt{white-space:pre-line;margin:0;overflow-wrap:anywhere}
+#panel-conteudo .c10-card-dir>.acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#panel-conteudo .c10-card-capa{padding-top:10px;border-top:1px dashed var(--line)}
+#panel-conteudo .c10-card-capa .c10-gem{margin-top:8px;padding-top:0;border-top:0}
 #panel-conteudo .capa-cod{font-family:var(--display);font-weight:900;font-size:24px;line-height:1}
 #panel-conteudo .md{font-size:14px}
 #panel-conteudo .md h4{font:700 15px/1.3 var(--body);margin:10px 0 4px}
@@ -1323,17 +1333,22 @@ body[data-tema="light"] #panel-conteudo{--ok:#1f8a5b;--warn:#b26a00}
 #panel-conteudo .prod-aviso{max-width:860px;margin:0 0 14px;padding:10px 14px;border-radius:8px;background:var(--surface);border-left:4px solid var(--coral);font-weight:600}
 #panel-conteudo .prod-item .c10-pend-n{font-size:12px;font-weight:700;color:var(--warn)}
 /* Pendências do post (colchetes e artes a completar) */
-#panel-conteudo .c10-pend{max-width:720px;margin:0 0 18px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:12px;padding:12px 16px}
-#panel-conteudo .c10-pend h3{font-size:16px;margin:0 0 4px}
-#panel-conteudo .c10-pend-dica{margin:0 0 10px;font-size:13px}
+#panel-conteudo .c10-pend-sit{max-width:880px;margin:0 0 14px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:12px;padding:10px 16px}
+#panel-conteudo .c10-pend-sit-txt{margin:0;font-weight:600}
+#panel-conteudo .c10-pend-local{border-top:1px solid var(--line);padding-top:10px;min-width:0}
+#panel-conteudo .c10-pend-local h4{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--warn)}
+#panel-conteudo .bloco .c10-pend-local{margin-top:10px}
+#panel-conteudo .c10-antes{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:12px;padding:12px 16px}
+#panel-conteudo .c10-antes h3{font-size:16px;margin:0 0 10px}
+#panel-conteudo .c10-pend-tb{margin:0;font-size:13px;color:var(--muted)}
 #panel-conteudo .c10-pend-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 #panel-conteudo .c10-pend-item{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
 #panel-conteudo .c10-pend-item.c10-pend-ok{opacity:.55}
 #panel-conteudo .c10-pend-txt{margin:0;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}
 #panel-conteudo .c10-pend-rot{font-size:12px;font-weight:600;color:var(--muted)}
-#panel-conteudo .c10-pend textarea{display:block;width:100%;box-sizing:border-box;min-height:72px;resize:vertical;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background-color:var(--surface);font-size:14px;line-height:1.5}
-#panel-conteudo .c10-pend .acoes{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-#panel-conteudo .c10-pend .c10-btn{min-height:36px}
+#panel-conteudo .c10-pend-item textarea{display:block;width:100%;box-sizing:border-box;min-height:72px;resize:vertical;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background-color:var(--surface);font-size:14px;line-height:1.5}
+#panel-conteudo .c10-pend-item .acoes{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+#panel-conteudo .c10-pend-item .c10-btn,#panel-conteudo .c10-pend-sit .c10-btn{min-height:36px}
 #panel-conteudo .c10-pend-msg{font-size:12.5px;color:var(--muted)}
 #panel-conteudo .c10-pend-msg.c10-erro{color:var(--coral);font-weight:600}
 #panel-conteudo .c10-pend-anexos{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
@@ -1341,21 +1356,17 @@ body[data-tema="light"] #panel-conteudo{--ok:#1f8a5b;--warn:#b26a00}
 #panel-conteudo .c10-pend-mini{display:block;width:72px;height:72px;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
 #panel-conteudo .c10-pend-tira{position:absolute;top:-8px;right:-8px;width:28px;height:28px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:18px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 #panel-conteudo .c10-pend-tira:disabled{opacity:.5;cursor:default}
-#panel-conteudo .c10-pend-regerar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+#panel-conteudo .c10-pend-regerar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px}
 #panel-conteudo .c10-pend-regerar p{margin:0;font-size:13.5px}
 #panel-conteudo .c10-pend-pedido{font-weight:600;color:var(--ink)}
 #panel-conteudo .c10-pend-feito{flex-basis:100%}
 #panel-conteudo mark.c10-falta{background:color-mix(in srgb,var(--warn) 30%,transparent);color:var(--ink);font-weight:700;border-radius:3px;padding:0 3px;box-shadow:inset 0 -2px 0 var(--warn);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #panel-conteudo .c10-pend-ctx{display:flex;flex-direction:column;gap:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;background:var(--surface);min-width:0}
-#panel-conteudo .c10-pend-ctx-tit{margin:0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-#panel-conteudo .c10-pend-parte{display:grid;grid-template-columns:220px minmax(0,1fr);gap:8px 14px;align-items:start;min-width:0}
-#panel-conteudo .c10-pend-parte.c10-so-txt{grid-template-columns:minmax(0,1fr)}
-#panel-conteudo .c10-pend-img{display:block;width:220px;aspect-ratio:4/5;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg);cursor:zoom-in}
 #panel-conteudo .c10-pend-ptxt{min-width:0;display:flex;flex-direction:column;gap:4px}
 #panel-conteudo .c10-pend-prot{font-size:12px;font-weight:700;color:var(--muted)}
 #panel-conteudo .c10-pend-ptxt .txt{margin:0;white-space:pre-line;overflow-wrap:anywhere;font-size:14px;line-height:1.55}
 #panel-conteudo .c10-pend-ptxt .txt+.txt{padding-top:6px;border-top:1px solid var(--line)}
-@media (max-width:560px){#panel-conteudo .c10-pend{padding:10px 12px}#panel-conteudo .c10-pend-item{padding:10px}#panel-conteudo .c10-pend-ctx{padding:8px 10px}#panel-conteudo .c10-pend-parte{grid-template-columns:minmax(0,1fr)}#panel-conteudo .c10-pend-img{width:min(240px,100%)}}
+@media (max-width:560px){#panel-conteudo .c10-pend-sit,#panel-conteudo .c10-antes,#panel-conteudo .c10-card{padding:10px 12px}#panel-conteudo .c10-pend-item{padding:10px}#panel-conteudo .c10-pend-ctx{padding:8px 10px}#panel-conteudo .c10-card-corpo{grid-template-columns:minmax(0,1fr)}#panel-conteudo .c10-card-img{width:min(240px,100%)}}
 /* Dispositivos */
 #panel-conteudo .busca{max-width:420px;margin-bottom:14px}
 #panel-conteudo .cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
@@ -12739,79 +12750,93 @@ function trechoPend(v){
   var c = v.slice(0, 300), sp = c.lastIndexOf(" ");
   return {ps:[(sp > 200 ? c.slice(0, sp) : c).replace(/[\s,.;:]+$/, "") + "…"], parcial:"começo"};
 }
-/* Painel "Como está hoje" de uma pendência: slide (imagem + texto) e/ou legenda e primeiro comentário. */
-function contextoPend(p, texto, lstF){
-  var sl = Array.isArray(p.slides) ? p.slides : [], partes = [];
-  refsPend(texto).forEach(function(r){
-    if (r.tipo === "slide"){
-      var s = sl[r.n - 1];
-      s = s && typeof s === "object" ? s : (typeof s === "string" ? {texto:s} : null);
-      var img = s ? String(s.img || "") : "";
-      if (r.capa && !ASSET_RE.test(img) && p.capa && typeof p.capa === "object") img = String(p.capa.img || "");
-      if (!s && !(r.capa && ASSET_RE.test(img))) return;
-      var bt = imgAsset(img, "c10-pend-img", r.capa ? "Ver a capa" : "Ver o slide " + r.n, lstF);
-      var tx = s && String(s.texto || "").trim() ? h("p",{class:"txt"}, comColchetes(String(s.texto))) : h("p",{class:"txt muted",text:"Sem texto neste slide."});
-      partes.push(h("div",{class:"c10-pend-parte" + (bt ? "" : " c10-so-txt")}, bt,
-        h("div",{class:"c10-pend-ptxt"}, h("span",{class:"c10-pend-prot",text:r.capa ? "Capa (slide 1)" : "Slide " + r.n}), tx)));
-    } else {
-      var nome = r.tipo === "legenda" ? "Legenda" : "Primeiro comentário";
-      var v = String((r.tipo === "legenda" ? p.legenda : p.primeiroComentario) || "");
-      if (!v.trim()) return;
-      var tr = trechoPend(v), cx = h("div",{class:"c10-pend-ptxt"}, h("span",{class:"c10-pend-prot",text:nome + (tr.parcial ? " (" + tr.parcial + ")" : "")}));
-      tr.ps.forEach(function(x){ cx.append(h("p",{class:"txt"}, comColchetes(x))); });
-      partes.push(h("div",{class:"c10-pend-parte c10-so-txt"}, cx));
-    }
+/* Onde cada pendência aparece no detalhe do post: no cartão do primeiro slide que ela cita ("Capa" e
+   "Foto da capa" = slide 1), senão na legenda, senão no primeiro comentário; sem referência reconhecida
+   (ex.: "Antes de postar", "Conta"), em "Antes de publicar". nCards = slides do post (ou 1, se só há capa).
+   Cada item leva as outras partes citadas em "outros", para a linha "Vale também para". */
+function lugaresPend(p, nCards){
+  var temLeg = !!String(p.legenda || "").trim(), temPc = !!String(p.primeiroComentario || "").trim();
+  var res = {slide:{}, legenda:[], pc:[], antes:[]};
+  pendValidas(p).forEach(function(it){
+    var r = refsPend(it.texto).filter(function(x){ return x.tipo !== "slide" || x.n <= nCards; }), lugar = null;
+    r.some(function(x){ if (x.tipo === "slide"){ lugar = x; return true; } return false; });
+    if (!lugar && temLeg) r.some(function(x){ if (x.tipo === "legenda"){ lugar = x; return true; } return false; });
+    if (!lugar && temPc) r.some(function(x){ if (x.tipo === "pc"){ lugar = x; return true; } return false; });
+    var outros = r.filter(function(x){ return x !== lugar; }), ent = {it: it, outros: outros};
+    if (!lugar) res.antes.push(ent);
+    else if (lugar.tipo === "slide") (res.slide[lugar.n] = res.slide[lugar.n] || []).push(ent);
+    else res[lugar.tipo].push(ent);
   });
-  if (!partes.length) return null;
-  var box = h("div",{class:"c10-pend-ctx"}, h("p",{class:"c10-pend-ctx-tit",text:"Como está hoje"}));
-  partes.forEach(function(x){ box.append(x); });
+  return res;
+}
+/* Trecho atual da legenda e/ou do primeiro comentário citados por uma pendência que mora em outro lugar. */
+function trechosPend(p, outros){
+  var box = null;
+  outros.forEach(function(r){
+    if (r.tipo !== "legenda" && r.tipo !== "pc") return;
+    var v = String((r.tipo === "legenda" ? p.legenda : p.primeiroComentario) || "");
+    if (!v.trim()) return;
+    var tr = trechoPend(v), cx = h("div",{class:"c10-pend-ptxt"}, h("span",{class:"c10-pend-prot",text:(r.tipo === "legenda" ? "Legenda" : "Primeiro comentário") + (tr.parcial ? " (" + tr.parcial + ")" : "")}));
+    tr.ps.forEach(function(x){ cx.append(h("p",{class:"txt"}, comColchetes(x))); });
+    if (!box) box = h("div",{class:"c10-pend-ctx"});
+    box.append(cx);
+  });
   return box;
 }
-function blocoPendencias(p){
+/* Id de DOM estável a partir do id da pendência (não do índice), único por post. */
+function domPend(idItem){ return "c10-pend-" + String(idItem).replace(/[^A-Za-z0-9-]/g, function(c){ return "_" + c.charCodeAt(0).toString(16) + "_"; }); }
+function itemPend(p, ent){
+  var it = ent.it, k = chavePend(p.id, it.id), fid = domPend(it.id);
+  var li = h("li",{class:"c10-pend-item" + (it.ok ? " c10-pend-ok" : "")});
+  li.append(h("p",{class:"c10-pend-txt",id:fid + "-t",text:String(it.texto || "")}));
+  var tb = ent.outros.map(function(r){ return r.tipo === "slide" ? "slide " + r.n : (r.tipo === "legenda" ? "legenda" : "primeiro comentário"); });
+  if (tb.length) li.append(h("p",{class:"c10-pend-tb",text:"Vale também para: " + tb.join(", ")}));
+  var ctx = trechosPend(p, ent.outros); if (ctx) li.append(ctx);
+  var ta = h("textarea",{id:fid + "-r",rows:"3","data-foco":"pend-r:" + k,"aria-describedby":fid + "-t",placeholder:"Escreva a resposta. Para anexar um print, cole aqui com Ctrl+V."});
+  ta.value = RASC_PEND[k] != null ? RASC_PEND[k] : String(it.resposta || "");
+  ta.addEventListener("input", function(){ RASC_PEND[k] = ta.value; if (EST_PEND[k] && EST_PEND[k].t === "Salvo") estadoPend(k, ""); });
+  function salva(){ salvaResposta(p.id, it.id, ta.value); }
+  ta.addEventListener("change", salva); ta.addEventListener("blur", salva);
+  ta.addEventListener("paste", function(e){
+    var fs = e.clipboardData && e.clipboardData.files ? Array.prototype.filter.call(e.clipboardData.files, function(f){ return /^image\//.test(f.type || ""); }) : [];
+    if (!fs.length) return;
+    e.preventDefault(); anexaPend(p.id, it.id, fs);
+  });
+  li.append(h("label",{class:"c10-pend-rot",for:fid + "-r",text:"Sua resposta"}), ta);
+  var anexos = Array.isArray(it.anexos) ? it.anexos.map(String).filter(function(x){ return ASSET_RE.test(x); }) : [];
+  if (anexos.length){
+    var rots = anexos.map(function(_, j){ return "Anexo " + (j+1); }), gal = h("ul",{class:"c10-pend-anexos"});
+    anexos.forEach(function(aid, j){
+      var bx = h("button",{type:"button",class:"c10-pend-tira","data-foco":"pend-x:" + k + ":" + aid,"aria-label":"Remover o anexo " + (j+1),title:"Remover o anexo",text:"×"});
+      bx.addEventListener("click", function(){ removeAnexo(p.id, it.id, aid, bx); });
+      gal.append(h("li",null, h("button",{type:"button",class:"c10-pend-mini","aria-label":"Ver o anexo " + (j+1),onclick:function(){ abreLb(aid, anexos, rots); }}, imgEl(aid)), bx));
+    });
+    li.append(gal);
+  }
+  var arq = h("input",{type:"file",accept:"image/*",multiple:true,hidden:true,"aria-hidden":"true",tabindex:"-1"});
+  arq.addEventListener("change", function(){ var fs = Array.prototype.slice.call(arq.files || []); arq.value = ""; if (fs.length) anexaPend(p.id, it.id, fs); });
+  var ba = h("button",{type:"button",class:"c10-btn","data-pend-anexar":k,"data-foco":"pend-a:" + k,disabled:!!VOO_PEND[k + "|img"],text:"Anexar print ou foto",onclick:function(){ arq.click(); }});
+  var ck = h("input",{type:"checkbox",id:fid + "-ok","data-foco":"pend-ok:" + k,checked:!!it.ok});
+  ck.addEventListener("change", function(){ marcaResolvida(p.id, it.id, ck.checked, ck); });
+  var est = EST_PEND[k];
+  li.append(h("div",{class:"acoes"}, ba, arq, h("label",{class:"chk",for:fid + "-ok"}, ck, "Resolvida"),
+    h("span",{class:"c10-pend-msg" + (est && est.erro ? " c10-erro" : ""),role:"status","data-pend-msg":k,text:est ? est.t : ""})));
+  return li;
+}
+/* Lista de pendências de um lugar (slide, legenda, primeiro comentário), com subtítulo; null se vazia. */
+function listaPend(p, ents, titulo){
+  if (!ents || !ents.length) return null;
+  var ol = h("ol",{class:"c10-pend-lista"});
+  ents.forEach(function(e){ ol.append(itemPend(p, e)); });
+  return h("div",{class:"c10-pend-local"}, h("h4",{text:titulo + " (" + ents.length + ")"}), ol);
+}
+/* Linha de situação das pendências e o pedido de regeração das imagens. */
+function situacaoPend(p){
   var itens = pendValidas(p);
   if (!itens.length) return null;
   var abertas = itens.filter(function(x){ return !x.ok; }).length;
-  var box = h("div",{class:"c10-pend",role:"group","aria-labelledby":"c10-pend-tit"});
-  box.append(h("h3",{id:"c10-pend-tit",text:"Pendências deste post (" + abertas + (abertas === 1 ? " aberta" : " abertas") + " de " + itens.length + ")"}));
-  box.append(h("p",{class:"muted c10-pend-dica",text:"Cada pendência mostra o slide como está hoje. O que falta aparece destacado entre colchetes no texto. Responda e anexe os prints ou fotos que faltam; cada resposta é salva quando você sai do campo."}));
-  var ol = h("ol",{class:"c10-pend-lista"}), lstF = listaFeed(p);
-  itens.forEach(function(it, i){
-    var k = chavePend(p.id, it.id), fid = "c10-pend-" + i;
-    var li = h("li",{class:"c10-pend-item" + (it.ok ? " c10-pend-ok" : "")});
-    li.append(h("p",{class:"c10-pend-txt",id:fid + "-t",text:String(it.texto || "")}));
-    var ctx = contextoPend(p, it.texto, lstF); if (ctx) li.append(ctx);
-    var ta = h("textarea",{id:fid + "-r",rows:"3","data-foco":"pend-r:" + k,"aria-describedby":fid + "-t",placeholder:"Escreva a resposta. Para anexar um print, cole aqui com Ctrl+V."});
-    ta.value = RASC_PEND[k] != null ? RASC_PEND[k] : String(it.resposta || "");
-    ta.addEventListener("input", function(){ RASC_PEND[k] = ta.value; if (EST_PEND[k] && EST_PEND[k].t === "Salvo") estadoPend(k, ""); });
-    function salva(){ salvaResposta(p.id, it.id, ta.value); }
-    ta.addEventListener("change", salva); ta.addEventListener("blur", salva);
-    ta.addEventListener("paste", function(e){
-      var fs = e.clipboardData && e.clipboardData.files ? Array.prototype.filter.call(e.clipboardData.files, function(f){ return /^image\//.test(f.type || ""); }) : [];
-      if (!fs.length) return;
-      e.preventDefault(); anexaPend(p.id, it.id, fs);
-    });
-    li.append(h("label",{class:"c10-pend-rot",for:fid + "-r",text:"Sua resposta"}), ta);
-    var anexos = Array.isArray(it.anexos) ? it.anexos.map(String).filter(function(x){ return ASSET_RE.test(x); }) : [];
-    if (anexos.length){
-      var rots = anexos.map(function(_, j){ return "Anexo " + (j+1); }), gal = h("ul",{class:"c10-pend-anexos"});
-      anexos.forEach(function(aid, j){
-        var bx = h("button",{type:"button",class:"c10-pend-tira","data-foco":"pend-x:" + k + ":" + aid,"aria-label":"Remover o anexo " + (j+1),title:"Remover o anexo",text:"×"});
-        bx.addEventListener("click", function(){ removeAnexo(p.id, it.id, aid, bx); });
-        gal.append(h("li",null, h("button",{type:"button",class:"c10-pend-mini","aria-label":"Ver o anexo " + (j+1),onclick:function(){ abreLb(aid, anexos, rots); }}, imgEl(aid)), bx));
-      });
-      li.append(gal);
-    }
-    var arq = h("input",{type:"file",accept:"image/*",multiple:true,hidden:true,"aria-hidden":"true",tabindex:"-1"});
-    arq.addEventListener("change", function(){ var fs = Array.prototype.slice.call(arq.files || []); arq.value = ""; if (fs.length) anexaPend(p.id, it.id, fs); });
-    var ba = h("button",{type:"button",class:"c10-btn","data-pend-anexar":k,"data-foco":"pend-a:" + k,disabled:!!VOO_PEND[k + "|img"],text:"Anexar print ou foto",onclick:function(){ arq.click(); }});
-    var ck = h("input",{type:"checkbox",id:fid + "-ok","data-foco":"pend-ok:" + k,checked:!!it.ok});
-    ck.addEventListener("change", function(){ marcaResolvida(p.id, it.id, ck.checked, ck); });
-    var est = EST_PEND[k];
-    li.append(h("div",{class:"acoes"}, ba, arq, h("label",{class:"chk",for:fid + "-ok"}, ck, "Resolvida"),
-      h("span",{class:"c10-pend-msg" + (est && est.erro ? " c10-erro" : ""),role:"status","data-pend-msg":k,text:est ? est.t : ""})));
-    ol.append(li);
-  });
-  box.append(ol);
+  var box = h("div",{class:"c10-pend-sit"});
+  box.append(h("p",{class:"c10-pend-sit-txt",text:"Pendências: " + abertas + (abertas === 1 ? " aberta" : " abertas") + " de " + itens.length + ". Cada uma aparece junto do slide a que pertence."}));
   var rg = h("div",{class:"c10-pend-regerar"});
   if (objPuro(p.regerar)){
     var quando = dataHoraSP(p.regerar.pedidoEm);
@@ -12829,40 +12854,10 @@ function blocoPendencias(p){
   box.append(rg);
   return box;
 }
-function detalheFeed(box, p, id){
-  if (!p){
-    box.append(h("div",{class:"c10-vazio"}, h("b",{text:"Sem post do feed neste dia. "}),
-      diaDeFeed(id) ? "É dia da grade do feed (segunda, quarta e sexta): o lugar está vago. Peça ao Claude para encaixar uma ideia." : "Este dia não está na grade do feed (segunda, quarta e sexta)."));
-    return;
-  }
-  var ref = db.doc("feed/" + p.id), cor = COR[p.frente] || "var(--line)", st0 = p.status || "Roteirizado";
-  box.append(h("div",{class:"c10-topo"}, h("h2",{text:p.titulo || "Post do feed"}), h("span",{class:"muted",text:DOW[dt(p.id).getDay()] + ", " + ddmm(p.id)})));
-  var meta = h("div",{class:"meta"});
-  if (p.frente) meta.append(h("span",{class:"pill fr",style:"--fr:"+cor,text:p.frente}));
-  [p.formato, p.pilar, st0].forEach(function(v){ if (v) meta.append(h("span",{class:"pill",text:v})); });
-  box.append(meta);
-  var st = h("select",{id:"c10-f-status",onchange:function(){ gravar(ref.update({status:st.value})); }}); opts(st, ST_FEED, st0);
-  var painel = h("div",{class:"painel"}, h("label",null,"Status do post",st));
-  var pz = prazoDe(p);
-  if (pz){
-    var venc = prazoVencido(p);
-    painel.append(h("label",null,"Gravar até", h("span",{class:"prazo" + (venc ? " atraso" : ""),text:DOW[dt(pz.id).getDay()] + " " + ddmm(pz.id) + (pz.derivado ? " (D-3)" : "") + (venc ? (pz.id === hojeId() ? " · é hoje" : " · passou") : "")})));
-  }
-  box.append(painel);
-  var lstTopo = listaFeed(p);
-  if (lstTopo.ids.length) box.append(h("p",{class:"semana",text:"Imagens do post (" + lstTopo.ids.length + ")"}),
-    faixaImgs(lstTopo.ids, lstTopo.rots, function(i){ return "Ver " + (lstTopo.rots[i] || "imagem " + (i+1)); }, "feed"));
-  var pend = blocoPendencias(p); if (pend) box.append(pend);
-  var post = h("div",{class:"post"});
-  if (p.gancho) post.append(bloco("Gancho", h("p",{class:"txt"}, comColchetes(String(p.gancho))), "gancho"));
-  if (p.formato === "Reels"){
-    if (p.roteiro) post.append(bloco("Roteiro (fala)", h("p",{class:"txt",text:String(p.roteiro)})));
-    if (p.roteiroEdicao) post.append(bloco("Roteiro de edição", md(p.roteiroEdicao)));
-    if (Array.isArray(p.material) && p.material.length) post.append(bloco("Material", lista(p.material)));
-    if (p.video) post.append(bloco("Vídeo editado (Mac)", h("p",{class:"txt",text:String(p.video)})));
-  }
-  var capa = p.capa && typeof p.capa === "object" ? p.capa : null, lstF = listaFeed(p);
-  var gem = capa && !capa.foto ? capa.pedidoGem : null, gemCurto = "", gemCompleto = "";
+/* Conteúdo da capa no cartão do slide 1 (ou no cartão "Capa" sozinho): código do modelo e pedido da Gem. */
+function conteudoCapa(capa){
+  if (!capa) return null;
+  var gem = !capa.foto ? capa.pedidoGem : null, gemCurto = "", gemCompleto = "";
   if (typeof gem === "string") gemCurto = gem.trim();
   else if (gem && typeof gem === "object"){ gemCurto = String(gem.curto || "").trim(); gemCompleto = String(gem.completo || "").trim(); }
   var blocoGem = null;
@@ -12875,20 +12870,79 @@ function detalheFeed(box, p, id){
       gemCompleto ? h("p",{class:"txt muted c10-gem-completo",text:gemCompleto}) : null,
       gemCompleto ? h("div",{class:"acoes"}, botaoCopiar("Copiar prompt completo", gemCompleto)) : null);
   }
-  if (capa && (capa.codigo || capa.img || blocoGem)) post.append(bloco("Capa", h("div",null, capa.codigo ? h("span",{class:"capa-cod",text:"Modelo " + capa.codigo}) : null, imgAsset(capa.img, "slide-img", "Ver a capa", lstF), blocoGem)));
-  if (Array.isArray(p.slides) && p.slides.length){
-    var ol = h("ol",{class:"slides"});
-    p.slides.forEach(function(s, i){
-      s = s && typeof s === "object" ? s : {texto:String(s||"")};
-      var li = h("li",{class:"slide"}, h("div",{class:"c10-n",text:String(i+1)}), h("p",{class:"txt"}, comColchetes(String(s.texto||""))), imgAsset(s.img, "slide-img", "Ver o slide " + (i+1), lstF));
-      if (ASSET_RE.test(String(s.img||""))){ var ac = h("div",{class:"acoes"}); acoesImagem(ac, {col:"feed", id:p.id, n:i+1, img:String(s.img), rot:"Slide " + (i+1)}, p); li.append(ac); }
-      ol.append(li);
-    });
-    post.append(h("div",null, h("p",{class:"semana",text:"Slides (" + p.slides.length + ")"}), ol));
+  if (!capa.codigo && !blocoGem) return null;
+  return h("div",{class:"c10-card-capa"}, capa.codigo ? h("span",{class:"capa-cod",text:"Modelo " + capa.codigo}) : null, blocoGem);
+}
+/* Cartão de um slide (ou da capa sozinha): imagem à esquerda (acima no celular), texto, ações e pendências. */
+function cartaoSlide(o){
+  var bt = imgAsset(o.img, "c10-card-img", o.rotImg, o.lst);
+  var dir = h("div",{class:"c10-card-dir"});
+  if (o.texto != null) dir.append(String(o.texto).trim() ? h("p",{class:"txt"}, comColchetes(String(o.texto))) : h("p",{class:"txt muted",text:"Sem texto neste slide."}));
+  if (o.acoes) dir.append(o.acoes);
+  if (o.capa) dir.append(o.capa);
+  if (o.pend) dir.append(o.pend);
+  return h("li",{class:"c10-card","data-card":o.chave},
+    h("div",{class:"c10-card-cab"}, o.n ? h("span",{class:"c10-card-n",text:String(o.n)}) : null, h("h3",{text:o.titulo})),
+    h("div",{class:"c10-card-corpo" + (bt ? "" : " c10-so-txt")}, bt, dir));
+}
+function detalheFeed(box, p, id){
+  if (!p){
+    box.append(h("div",{class:"c10-vazio"}, h("b",{text:"Sem post do feed neste dia. "}),
+      diaDeFeed(id) ? "É dia da grade do feed (segunda, quarta e sexta): o lugar está vago. Peça ao Claude para encaixar uma ideia." : "Este dia não está na grade do feed (segunda, quarta e sexta)."));
+    return;
   }
-  if (p.legenda){ var ac = h("div",{class:"acoes",style:"margin-top:8px"}, botaoCopiar("Copiar legenda", String(p.legenda))); post.append(bloco("Legenda", h("div",null, h("p",{class:"txt"}, comColchetes(String(p.legenda))), ac))); }
-  if (p.primeiroComentario) post.append(bloco("Primeiro comentário", h("p",{class:"txt"}, comColchetes(String(p.primeiroComentario)))));
+  var ref = db.doc("feed/" + p.id), cor = COR[p.frente] || "var(--line)", st0 = p.status || "Roteirizado";
+  box.append(h("div",{class:"c10-topo"}, h("h2",{text:p.titulo || "Post do feed"}), h("span",{class:"muted",text:DOW[dt(p.id).getDay()] + ", " + ddmm(p.id)})));
+  if (p.gancho) box.append(h("p",{class:"c10-resumo"}, h("strong",{text:"Resumo do post: "}), comColchetes(String(p.gancho))));
+  var meta = h("div",{class:"meta"});
+  if (p.frente) meta.append(h("span",{class:"pill fr",style:"--fr:"+cor,text:p.frente}));
+  [p.formato, p.pilar, st0].forEach(function(v){ if (v) meta.append(h("span",{class:"pill",text:v})); });
+  box.append(meta);
+  var st = h("select",{id:"c10-f-status",onchange:function(){ gravar(ref.update({status:st.value})); }}); opts(st, ST_FEED, st0);
+  var painel = h("div",{class:"painel"}, h("label",null,"Status do post",st));
+  var pz = prazoDe(p);
+  if (pz){
+    var venc = prazoVencido(p);
+    painel.append(h("label",null,"Gravar até", h("span",{class:"prazo" + (venc ? " atraso" : ""),text:DOW[dt(pz.id).getDay()] + " " + ddmm(pz.id) + (pz.derivado ? " (D-3)" : "") + (venc ? (pz.id === hojeId() ? " · é hoje" : " · passou") : "")})));
+  }
+  box.append(painel);
+  var post = h("div",{class:"post c10-post"});
+  if (p.formato === "Reels"){
+    var reels = h("div",{class:"post"});
+    if (p.roteiro) reels.append(bloco("Roteiro (fala)", h("p",{class:"txt",text:String(p.roteiro)})));
+    if (p.roteiroEdicao) reels.append(bloco("Roteiro de edição", md(p.roteiroEdicao)));
+    if (Array.isArray(p.material) && p.material.length) reels.append(bloco("Material", lista(p.material)));
+    if (p.video) reels.append(bloco("Vídeo editado (Mac)", h("p",{class:"txt",text:String(p.video)})));
+    if (reels.childNodes.length) box.append(reels);
+  }
+  var lstF = listaFeed(p);
+  if (lstF.ids.length) box.append(h("p",{class:"semana",text:"Imagens do post (" + lstF.ids.length + ")"}),
+    faixaImgs(lstF.ids, lstF.rots, function(i){ return "Ver " + (lstF.rots[i] || "imagem " + (i+1)); }, "feed"));
+  var sit = situacaoPend(p); if (sit) box.append(sit);
+  var capa = p.capa && typeof p.capa === "object" ? p.capa : null, sl = Array.isArray(p.slides) ? p.slides : [];
+  var capaImg = capa && ASSET_RE.test(String(capa.img || "")) ? String(capa.img) : "", cxCapa = conteudoCapa(capa);
+  var lug = lugaresPend(p, sl.length || (capa ? 1 : 0));
+  var cards = h("ol",{class:"c10-cards"});
+  if (sl.length){
+    sl.forEach(function(s, i){
+      s = s && typeof s === "object" ? s : {texto:String(s||"")};
+      var n = i + 1, img = ASSET_RE.test(String(s.img || "")) ? String(s.img) : (n === 1 ? capaImg : ""), ac = null;
+      if (ASSET_RE.test(String(s.img || ""))){ ac = h("div",{class:"acoes"}); acoesImagem(ac, {col:"feed", id:p.id, n:n, img:String(s.img), rot:"Slide " + n}, p); }
+      cards.append(cartaoSlide({chave:"slide-" + n, n:n, titulo:n === 1 ? "Slide 1 · Capa" : "Slide " + n, img:img, rotImg:n === 1 ? "Ver a capa (slide 1)" : "Ver o slide " + n, lst:lstF,
+        texto:String(s.texto || ""), acoes:ac, capa:n === 1 ? cxCapa : null, pend:listaPend(p, lug.slide[n], "Pendências deste slide")}));
+    });
+  } else if (capa && (capaImg || cxCapa || lug.slide[1])){
+    cards.append(cartaoSlide({chave:"capa", titulo:"Capa", img:capaImg, rotImg:"Ver a capa", lst:lstF, capa:cxCapa, pend:listaPend(p, lug.slide[1], "Pendências da capa")}));
+  }
+  if (cards.childNodes.length) post.append(h("div",null, h("p",{class:"semana",text:sl.length ? "Slides (" + sl.length + ")" : "Capa"}), cards));
+  if (p.legenda){ var acL = h("div",{class:"acoes",style:"margin-top:8px"}, botaoCopiar("Copiar legenda", String(p.legenda))); post.append(bloco("Legenda", h("div",null, h("p",{class:"txt"}, comColchetes(String(p.legenda))), acL, listaPend(p, lug.legenda, "Pendências da legenda")))); }
+  if (p.primeiroComentario) post.append(bloco("Primeiro comentário", h("div",null, h("p",{class:"txt"}, comColchetes(String(p.primeiroComentario))), listaPend(p, lug.pc, "Pendências do primeiro comentário"))));
   if (p.cta) post.append(bloco("Chamada", h("p",{class:"txt",text:String(p.cta)})));
+  if (lug.antes.length){
+    var olA = h("ol",{class:"c10-pend-lista"});
+    lug.antes.forEach(function(e){ olA.append(itemPend(p, e)); });
+    post.append(h("div",{class:"c10-antes",role:"group","aria-labelledby":"c10-antes-tit"}, h("h3",{id:"c10-antes-tit",text:"Antes de publicar (" + lug.antes.length + ")"}), olA));
+  }
   var datas = [p.waEnviadoEm ? "Enviado ao grupo: " + String(p.waEnviadoEm).slice(0,10).split("-").reverse().join("/") : null, p.agendadoEm ? "Agendado em: " + String(p.agendadoEm).slice(0,10).split("-").reverse().join("/") : null, p.postadoEm ? "Postado em: " + String(p.postadoEm).slice(0,10).split("-").reverse().join("/") : null].filter(Boolean);
   if (p.detalhe || datas.length) post.append(bloco("Observações", h("p",{class:"txt muted",text:[p.detalhe].concat(datas).filter(Boolean).join("\n")})));
   box.append(post);
