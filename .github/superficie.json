@@ -34,6 +34,8 @@
         "function acSelect(",
         "function asCarregar(",
         "function erCarregar(",
+        "function erManualConferir(",
+        "function erManualRetirar(",
         "id=\"as-bloco-er\"",
         "id=\"panel-assin\"",
         "function anunciosAbrir(",

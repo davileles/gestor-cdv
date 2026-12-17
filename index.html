@@ -461,6 +461,20 @@ body[data-tema="light"] textarea.out{color:var(--text)}
 .er-b-fila{background:rgba(255,88,94,.15);color:var(--accent)}.er-b-carencia{background:rgba(240,160,32,.15);color:#f0a020}.er-b-vence{background:rgba(18,110,255,.15);color:var(--blue)}
 .er-b-todos{background:rgba(47,179,122,.15);color:#2fb37a}
 .er-btn{background:#3f3f3f;color:#aaa;font-size:12px;padding:6px 12px;width:auto;margin:0}
+.er-man{border:1px solid var(--border2);border-radius:var(--r);padding:12px 14px;margin:10px 0 4px;background:var(--surface2)}
+.er-man .er-sub-h{margin:0 0 4px}
+.er-man-barra{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.er-man-barra input{width:220px;max-width:100%;padding:8px 10px;font-size:13px}
+.er-man-barra .btn{width:auto;margin:0;font-size:12px;padding:8px 14px}
+.er-man-pessoa{margin-top:10px}
+.er-man-avisos{margin:8px 0;display:flex;flex-direction:column;gap:4px}
+.er-man-aviso{font-size:12px;font-weight:600;color:#f0a020;background:rgba(240,160,32,.12);border-radius:6px;padding:6px 10px}
+.er-man-grupos{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.er-man-grupos .chk-box{padding:7px 10px;font-size:12px}
+.er-man-grupos .chk-box.off{opacity:.6;cursor:default}
+.er-man-grupos .chk-box.off:hover{border-color:var(--border2)}
+.er-man-res-g{font-size:12px;margin:3px 0}
+.er-man-erro{color:var(--accent);font-size:12px;font-weight:600;margin-top:8px}
 @media (max-width:700px){#er-busca{min-width:0!important}}
 .bl-filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .bl-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px}
@@ -1690,6 +1704,7 @@ body[data-tema="light"] #panel-conteudo{--ok:#1f8a5b;--warn:#b26a00}
       <div class="ap-cab" style="padding:0 0 8px"><h4 class="ap-h" style="margin:0">Remoção pelo Tico</h4>
         <button class="btn" style="background:#3f3f3f;color:#aaa;font-size:12px;padding:6px 12px;width:auto;margin:0" onclick="rgCarregar(true)">↻ Conferir agora</button></div>
       <div class="as-aviso" style="margin:0 0 10px">O Tico (tico-02/03/04, nunca a principal) tira do grupo quem ficou com a assinatura inválida para ele. Só remove, nunca inclui. Só em grupo com regra de grupos, uma pessoa a cada 20 min, dentro da janela, com teto diário e rodízio entre os ticos. Quem não tem cadastro na Hubla (entrou pelo link sem ser aluno) só sai se a opção abaixo estiver marcada, e depois da espera contada desde que o sistema o viu no grupo. Nunca sai: exceção, admin, cliente do concierge, números da casa e participante sem telefone conhecido. Se uma conta cair ou o WhatsApp limitar, a remoção pausa até você retomar.</div>
+      <div class="as-sinc" style="margin:0 0 10px"><a href="#" style="color:var(--blue)" onclick="erManualIr();return false">Retirar um contato específico</a> (pelo telefone, na visão Entradas e retiradas)</div>
       <div class="ar-barra" style="justify-content:flex-start">
         <label>Modo <select id="rg-modo" class="ar-sel"><option value="off">Desligada</option><option value="on">Ligada (remove)</option><option value="sombra">Sombra (só lista quem sairia)</option></select></label>
         <label>Carência <input id="rg-carencia" type="number" min="0" max="60" class="ar-sel" style="width:60px"> dias após vencer</label>
@@ -1714,7 +1729,7 @@ body[data-tema="light"] #panel-conteudo{--ok:#1f8a5b;--warn:#b26a00}
       <div class="as-sinc" id="er-sinc">—</div>
       <button class="btn" style="background:#3f3f3f;color:#aaa;font-size:12px;padding:7px 14px;width:auto;margin:0" onclick="erCarregar(true)">↻ Atualizar</button>
     </div>
-    <div class="as-aviso">Esta tela só mostra, não inclui nem remove ninguém. Quem inclui é a própria pessoa, pelo link dos grupos, ou a fila de inclusão do Tico na conversa do WhatsApp. Quem remove é o Tico (visão Grupos × acesso). Grupos de emissões por estado são opcionais: cada pessoa escolhe os seus.</div>
+    <div class="as-aviso">Esta tela não inclui ninguém. Quem inclui é a própria pessoa, pelo link dos grupos, ou a fila de inclusão do Tico na conversa do WhatsApp. Quem remove é o Tico (visão Grupos × acesso); para tirar um contato específico, use "Retirar um contato dos grupos" no card Retiradas. Grupos de emissões por estado são opcionais: cada pessoa escolhe os seus.</div>
     <div class="as-kpis" id="er-kpis"></div>
     <div class="as-filtros">
       <input type="search" id="er-busca" placeholder="Buscar nome, e-mail ou telefone" oninput="erRender()" autocomplete="off" style="min-width:280px"/>
@@ -2373,9 +2388,9 @@ body[data-tema="light"] #panel-conteudo{--ok:#1f8a5b;--warn:#b26a00}
 // navegador, pede uma vez. 401 = chave errada → apaga e pede de novo na próxima.
 (function(){
   var PROXY = 'https://cdv-proxy-production.up.railway.app';
-  var ROTAS = ['/ofertas/aprovar','/ofertas/aprovar-e-enviar','/ofertas/enviar','/ofertas/publicar','/ofertas/rejeitar','/ofertas/rejeitar-todas','/ofertas/mensagem/','/passagens/excluir','/hubla/assinaturas/sincronizar','/ofertas/prorrogar','/hubla/painel/excecoes','/hubla/painel/excecoes/excluir','/hubla/painel/retirar-acesso','/hubla/regras-acesso','/hubla/regras-acesso/simular','/hubla/regras-acesso/aplicar','/hubla/grupos-remocao/config','/hubla/grupos-remocao/retomar','/hubla/grupos-remocao/rodar','/hubla/grupos-remocao/excecao','/hubla/grupos-clube','/hubla/painel/ajustes','/hubla/painel/ajustes/excluir','/balcao/verificacoes/status','/balcao/verificacoes/telefone','/balcao/verificacoes/sugestao','/balcao/vincular','/notas/','/redes/'];
+  var ROTAS = ['/ofertas/aprovar','/ofertas/aprovar-e-enviar','/ofertas/enviar','/ofertas/publicar','/ofertas/rejeitar','/ofertas/rejeitar-todas','/ofertas/mensagem/','/passagens/excluir','/hubla/assinaturas/sincronizar','/ofertas/prorrogar','/hubla/painel/excecoes','/hubla/painel/excecoes/excluir','/hubla/painel/retirar-acesso','/hubla/regras-acesso','/hubla/regras-acesso/simular','/hubla/regras-acesso/aplicar','/hubla/grupos-remocao/config','/hubla/grupos-remocao/retomar','/hubla/grupos-remocao/rodar','/hubla/grupos-remocao/excecao','/hubla/grupos-remocao/manual','/hubla/grupos-clube','/hubla/painel/ajustes','/hubla/painel/ajustes/excluir','/balcao/verificacoes/status','/balcao/verificacoes/telefone','/balcao/verificacoes/sugestao','/balcao/vincular','/notas/','/redes/'];
   // Leituras de conteúdo (desde 13/10/2026 também exigem a chave).
-  var ROTAS_GET = ['/conteudo/','/ofertas/mensagem/','/ofertas/pendentes','/ofertas/enviadas','/passagens/listar','/voos/precos','/hubla/assinaturas','/hubla/grupos-auditoria','/hubla/entradas-retiradas','/hubla/painel/sem-assinatura','/hubla/painel/excecoes','/hubla/regras-acesso','/hubla/grupos-remocao','/hubla/grupos-clube','/hubla/painel/ajustes','/hubla/contatos','/hubla/contatos/relatorio','/balcao/verificacoes','/balcao/grupo','/balcao/arquivo/','/notas/','/redes/','/anuncios'];
+  var ROTAS_GET = ['/conteudo/','/ofertas/mensagem/','/ofertas/pendentes','/ofertas/enviadas','/passagens/listar','/voos/precos','/hubla/assinaturas','/hubla/grupos-auditoria','/hubla/entradas-retiradas','/hubla/painel/sem-assinatura','/hubla/painel/excecoes','/hubla/regras-acesso','/hubla/grupos-remocao','/hubla/grupos-remocao/manual/','/hubla/grupos-clube','/hubla/painel/ajustes','/hubla/contatos','/hubla/contatos/relatorio','/balcao/verificacoes','/balcao/grupo','/balcao/arquivo/','/notas/','/redes/','/anuncios'];
   var _orig = window.fetch.bind(window);
   function lerChave(){
     var k = '';
@@ -4161,7 +4176,7 @@ function erEsc(s) { return escapeHtml(s == null ? '' : String(s)); }
 var ER_ETAPA = { inicio: 'Começou a conversa', boas_vindas: 'Recebeu as boas-vindas', email: 'Informando o e-mail', codigo: 'Aguardando o código do e-mail',
   salvo: 'Aguardando salvar o contato e responder SIM', estados: 'Escolhendo os grupos por estado', na_fila: 'Na fila de inclusão',
   aguardando_equipe: 'Aguardando a equipe', fim: 'Conversa encerrada' };
-var ER_MOTIVO = { nao_verificado: 'Balcão sem verificação', verificacao_pendente: 'Verificação pendente' };
+var ER_MOTIVO = { nao_verificado: 'Balcão sem verificação', verificacao_pendente: 'Verificação pendente', manual: 'Retirada manual' };
 var ER_DIREITO = { ativo: 'Assinatura', excecao: 'Exceção', concierge: 'Cliente do concierge' };
 // Silenciosa: refaz a leitura por trás (grupos atualizando no proxy) sem trocar
 // o corpo nem mexer no contador. Só a resposta da chamada mais recente vale.
@@ -4341,6 +4356,7 @@ function erRender() {
   h += '<div class="as-sinc">Remoção pelo Tico <strong>' + erEsc(modo) + '</strong>' + (rem.pausado && rem.pausado.motivo ? ': ' + erEsc(rem.pausado.motivo) : '') +
     ' · carência de ' + (rem.carenciaDias || 0) + ' dia' + (rem.carenciaDias === 1 ? '' : 's') + ' · <a href="#" style="color:var(--blue)" onclick="asTrocaVisao(\'grupos\');return false">ver em Grupos × acesso</a>' +
     (rem.erroCandidatos ? '<div style="color:var(--accent)">Não consegui conferir a fila do Tico: ' + erEsc(rem.erroCandidatos) + '</div>' : '') + '</div>';
+  h += '<div id="er-manual-lugar"></div>'; // o bloco "Retirar um contato" (erManualEl) entra aqui sem ser recriado
   h += '<div class="er-sub-h">Prestes a sair (' + prestes.length + ')</div>';
   h += erTabela(['Pessoa', 'Motivo e quando', 'Grupos'], prestes.map(function(x) {
     var mq = x.tipo === 'fila' ? '<span class="as-badge er-b-fila">na fila do Tico agora</span><div class="as-sub">' + erEsc(x.motivo || '') + '</div>'
@@ -4351,7 +4367,8 @@ function erRender() {
   h += '<div class="er-sub-h" id="er-sec-retirados">Retirados nos últimos ' + (d.parametros && d.parametros.removidosDias || 30) + ' dias (' + removidos.length + ')</div>';
   h += erTabela(['Quando', 'Pessoa', 'Grupos e resultado'], removidos.map(function(x) {
     return '<tr><td data-l="Quando">' + erQuando(x.em) + '</td><td data-l="Pessoa">' + erPessoa(x) +
-      ((x.motivos || []).length ? '<div class="as-sub">' + erEsc(x.motivos.map(function(m){ return AG_ROT[m] || ER_MOTIVO[m] || m; }).join(', ')) + (x.invasor ? ' · entrou sem cadastro' : '') + '</div>' : '') + '</td>' +
+      ((x.motivos || []).length ? '<div class="as-sub">' + erEsc(x.motivos.map(function(m){ return AG_ROT[m] || ER_MOTIVO[m] || m; }).join(', ')) + (x.invasor ? ' · entrou sem cadastro' : '') + '</div>' : '') +
+      (x.justificativa ? '<div class="as-sub">Motivo: ' + erEsc(x.justificativa) + '</div>' : '') + '</td>' +
       '<td data-l="Resultado">' + (x.erro ? '<div style="color:var(--accent)">' + erEsc(x.erro) + '</div>' : '') + (x.grupos || []).map(function(g) {
         return '<div class="as-sub">' + erEsc(g.nome || g.jid) + ': ' + erEsc(g.estado === 'ok' ? 'removido' + (g.por ? ' por ' + g.por : '') : (g.detalhe || g.estado)) + '</div>';
       }).join('') + '</td></tr>';
@@ -4368,7 +4385,16 @@ function erRender() {
   h += '<div class="as-sinc" style="margin-top:10px">' + (t.faltandoSoOpcionais || 0) + ' só não estão em grupos opcionais (por estado) · ' + (t.semTelefone || 0) + ' sem telefone no cadastro (não conferidos) · ' +
     (t.balcaoSemVerificacao || 0) + ' fora do Balcão sem a verificação aprovada</div>';
   h += '</div>';
+  // O bloco da retirada manual é o mesmo elemento entre um erRender e outro
+  // (guarda o que foi digitado, as caixas e a prévia); só muda de lugar.
+  var man = erManualEl(), foco = document.activeElement && man.contains(document.activeElement) ? document.activeElement : null;
   document.getElementById('er-corpo').innerHTML = h;
+  var lugar = document.getElementById('er-manual-lugar');
+  if (lugar) lugar.parentNode.replaceChild(man, lugar);
+  if (foco) { try { foco.focus({ preventScroll: true }); } catch (e) {} }
+  erManualRetomar();
+  if (ER.manual.reconferir && !ER.carregando) { ER.manual.reconferir = false; erManualConferir(); }
+  if (ER.manual.ir) { ER.manual.ir = false; setTimeout(function(){ man.scrollIntoView({ behavior: 'smooth', block: 'center' }); var i = man.querySelector('.er-man-tel'); if (i) i.focus({ preventScroll: true }); }, 50); }
 }
 // CSV de uma seção (com a busca aplicada), mesmo formato do CSV de Assinaturas.
 function erCsv(secao) {
@@ -4400,6 +4426,163 @@ function erCsv(secao) {
   el.href = url; el.download = 'grupos-' + secao + '-' + new Date().toISOString().slice(0, 10) + '.csv';
   document.body.appendChild(el); el.click(); el.remove();
   setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+}
+
+// ── Retirada manual (POST/GET /hubla/grupos-remocao/manual, desde 17/12/2026) ──
+// Tira UM contato dos grupos do clube pelo Tico, a pedido. "Conferir" mostra a
+// prévia (grupos em que está, avisos); "Retirar" põe na fila do Tico e o
+// andamento é consultado a cada ER_MANUAL_SEG segundos. Estado em ER.manual; o
+// elemento (erManualEl) é criado uma vez e só muda de lugar a cada erRender.
+var ER_MANUAL_SEG = 10, ER_MANUAL_MAX_MIN = 25;
+ER.manual = { previa: null, sel: {}, andamento: null, erro: '', carregando: false, timer: null, reconferir: false, ir: false };
+function erManualEl() {
+  if (ER.manualEl) return ER.manualEl;
+  var el = document.createElement('div');
+  el.className = 'er-man'; el.id = 'er-manual';
+  el.innerHTML = '<div class="er-sub-h">Retirar um contato dos grupos</div>' +
+    '<div class="as-sub">O Tico tira esse número de todos os grupos do clube em que ele está (menos onde é admin). Vale mesmo com a remoção em sombra ou desligada e fora da janela; não vale com a remoção pausada.</div>' +
+    '<div class="er-man-barra"><input type="tel" class="er-man-tel" placeholder="55 31 99999-8888" autocomplete="off" onkeydown="if(event.key===\'Enter\'){erManualConferir()}"/>' +
+    '<button class="btn btn-blue" onclick="erManualConferir()">Conferir</button></div>' +
+    '<div class="er-man-res"></div>';
+  ER.manualEl = el;
+  return el;
+}
+function erManualVisivel() {
+  var painel = document.getElementById('panel-assin');
+  return AS.aba === 'er' && !!painel && painel.classList.contains('active');
+}
+function erManualIr() {
+  ER.manual.ir = true;
+  asTrocaVisao('er');
+  var el = ER.manualEl;
+  if (el && document.body.contains(el)) { ER.manual.ir = false; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); var i = el.querySelector('.er-man-tel'); if (i) i.focus({ preventScroll: true }); }
+}
+function erManualHora(iso) {
+  try { return new Date(iso).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }); } catch (e) { return '—'; }
+}
+function erManualAndando() { var a = ER.manual.andamento; return !!(a && (a.estado === 'fila' || a.estado === 'rodando' || a.estado === 'enviando')); }
+function erManualConferir() {
+  var m = ER.manual, el = erManualEl();
+  if (m.carregando || erManualAndando()) return;
+  var tel = String(el.querySelector('.er-man-tel').value || '').replace(/\D/g, '');
+  if (tel.length < 10) { m.previa = null; m.andamento = null; m.erro = 'Informe o telefone com DDD (ex.: 55 31 99999-8888).'; erManualDesenhar(); return; }
+  m.carregando = true; m.erro = ''; m.previa = null; m.andamento = null; erManualDesenhar();
+  arPost('/hubla/grupos-remocao/manual', { telefone: tel }).then(function(d) {
+    m.carregando = false; m.previa = d; m.sel = {};
+    (d.grupos || []).forEach(function(g){ if (g.podeRemover) m.sel[g.jid] = true; });
+    erManualDesenhar();
+  }).catch(function(e) { m.carregando = false; m.erro = (e && e.message) || String(e); erManualDesenhar(); });
+}
+function erManualMarcar(jid, v) {
+  ER.manual.sel[jid] = !!v;
+  erManualBotao();
+}
+function erManualQtd() { var p = ER.manual.previa; return p ? (p.grupos || []).filter(function(g){ return g.podeRemover && ER.manual.sel[g.jid]; }).length : 0; }
+function erManualBotao() {
+  var b = erManualEl().querySelector('.er-man-retirar'); if (!b) return;
+  var n = erManualQtd();
+  b.textContent = 'Retirar de ' + n + ' grupo' + (n === 1 ? '' : 's');
+  b.disabled = !n; b.style.opacity = n ? '' : '.5';
+}
+function erManualReler() {
+  var m = ER.manual;
+  m.reconferir = true; m.previa = null; m.erro = ''; erManualDesenhar();
+  erManualEl().querySelector('.er-man-res').innerHTML = '<div class="as-sinc" style="margin-top:10px">Relendo os grupos no WhatsApp (pode levar até 1 minuto)…</div>';
+  erCarregar(true);
+}
+function erManualRetirar() {
+  var m = ER.manual, p = m.previa; if (!p || erManualAndando()) return;
+  var alvo = (p.grupos || []).filter(function(g){ return g.podeRemover && m.sel[g.jid]; });
+  if (!alvo.length) return;
+  var quem = ((p.pessoa && p.pessoa.nome) ? p.pessoa.nome + ' (+' + p.telefone + ')' : '+' + p.telefone);
+  if (!confirm('Retirar ' + quem + ' de ' + alvo.length + ' grupo' + (alvo.length === 1 ? '' : 's') + ' pelo Tico?\n\n' + alvo.map(function(g){ return '• ' + g.nome; }).join('\n'))) return;
+  var just = erManualEl().querySelector('.er-man-just');
+  m.erro = '';
+  m.andamento = { estado: 'enviando', grupos: alvo.map(function(g){ return { jid: g.jid, nome: g.nome }; }) };
+  erManualDesenhar();
+  arPost('/hubla/grupos-remocao/manual', { telefone: p.telefone, jids: alvo.map(function(g){ return g.jid; }), confirmar: true, justificativa: just ? just.value.trim() : '' }).then(function(d) {
+    m.andamento = { id: d.id, estado: 'fila', inicio: Date.now(), grupos: m.andamento.grupos };
+    erManualDesenhar();
+    erManualAgendar();
+  }).catch(function(e) { m.andamento = null; m.erro = (e && e.message) || String(e); erManualDesenhar(); });
+}
+function erManualParar() { if (ER.manual.timer) { clearTimeout(ER.manual.timer); ER.manual.timer = null; } }
+function erManualAgendar() {
+  erManualParar();
+  ER.manual.timer = setTimeout(erManualConsultar, ER_MANUAL_SEG * 1000);
+}
+// Volta a consultar quando a visão reabre (a consulta para ao sair dela).
+function erManualRetomar() {
+  var a = ER.manual.andamento;
+  if (a && a.id && (a.estado === 'fila' || a.estado === 'rodando') && !ER.manual.timer) erManualAgendar();
+}
+function erManualConsultar() {
+  var m = ER.manual, a = m.andamento;
+  m.timer = null;
+  if (!a || !a.id || !(a.estado === 'fila' || a.estado === 'rodando')) return;
+  if (!erManualVisivel()) return; // retoma em erManualRetomar
+  if (Date.now() - a.inicio > ER_MANUAL_MAX_MIN * 60000) {
+    a.estado = 'expirou'; erManualDesenhar(); return;
+  }
+  fetch(AS_PROXY + '/hubla/grupos-remocao/manual/' + encodeURIComponent(a.id)).then(function(r){ return r.json(); }).then(function(d) {
+    if (m.andamento !== a) return;
+    if (!d || !d.ok) { a.estado = 'sumiu'; a.erro = (d && d.erro) || 'falha ao consultar'; erManualDesenhar(); return; }
+    a.estado = d.estado; a.removidos = d.removidos || 0; a.erro = d.erro || ''; a.pausado = d.pausado || null; a.resultados = d.resultados || null;
+    erManualDesenhar();
+    if (d.estado === 'fila' || d.estado === 'rodando') erManualAgendar();
+    else erCarregar(false, true); // atualiza Retirados
+  }).catch(function() { if (m.andamento === a) erManualAgendar(); });
+}
+function erManualDesenhar() {
+  var m = ER.manual, box = erManualEl().querySelector('.er-man-res'), h = '';
+  if (m.carregando) h = '<div class="as-sinc" style="margin-top:10px">Conferindo os grupos…</div>';
+  var p = m.previa, a = m.andamento;
+  if (p && !m.carregando) {
+    var pe = p.pessoa || {};
+    h += '<div class="er-man-pessoa">' + erPessoa({ nome: pe.nome || '(sem cadastro)', email: pe.email, telefone: p.telefone }) +
+      (pe.situacao ? '<div class="as-sub">Situação: ' + erEsc(AG_ROT[pe.situacao] || (pe.situacao === 'ativo' ? 'Assinatura ativa' : pe.situacao)) + '</div>' : '') + '</div>';
+    if ((p.avisos || []).length) h += '<div class="er-man-avisos">' + p.avisos.map(function(x){ return '<div class="er-man-aviso">⚠ ' + erEsc(x) + '</div>'; }).join('') + '</div>';
+    var gs = p.grupos || [];
+    if (!gs.length) {
+      h += '<div class="as-sinc" style="margin-top:8px">Esse número não está em nenhum grupo do clube (leitura de ' + erManualHora(p.gruposLidosEm) + ').</div>' +
+        '<div class="er-man-barra"><button class="btn er-btn" onclick="erManualReler()">Reler os grupos</button></div>';
+    } else if (!a) {
+      h += '<div class="as-sub" style="margin-top:8px">Está em ' + gs.length + ' grupo' + (gs.length === 1 ? '' : 's') + ' (leitura de ' + erManualHora(p.gruposLidosEm) + '):</div><div class="er-man-grupos">' + gs.map(function(g) {
+        var ok = g.podeRemover, marc = ok && m.sel[g.jid];
+        return '<label class="chk-box' + (ok ? '' : ' off') + '"><input type="checkbox"' + (marc ? ' checked' : '') + (ok ? '' : ' disabled') +
+          ' onchange="erManualMarcar(' + erEsc(JSON.stringify(g.jid)) + ',this.checked)"/><span><strong>' + erEsc(g.nome) + '</strong>' +
+          (g.direito ? ' <span class="as-sub">· tem direito a este grupo</span>' : '') + (ok ? '' : '<span class="as-sub"> · ' + erEsc(g.motivo || 'não pode ser retirado') + '</span>') + '</span></label>';
+      }).join('') + '</div>' +
+        '<input type="text" class="er-man-just" maxlength="300" placeholder="Motivo (fica no histórico, opcional)" style="max-width:520px;padding:8px 10px;font-size:13px"/>' +
+        '<div class="er-man-barra"><button class="btn btn-gerar er-man-retirar" onclick="erManualRetirar()"></button></div>';
+    }
+  }
+  if (a) {
+    var grupos = a.resultados || a.grupos || [];
+    var est = a.estado === 'enviando' ? 'Enviando o pedido…'
+      : a.estado === 'fila' ? 'Na fila do Tico… (a página confere a cada ' + ER_MANUAL_SEG + ' s)'
+      : a.estado === 'rodando' ? 'O Tico está retirando… (entre um grupo e outro ele espera de 20 a 40 s)'
+      : a.estado === 'feito' ? 'Pronto: retirado de ' + (a.resultados ? a.resultados.filter(function(g){ return g.estado === 'ok'; }).length : (a.removidos || 0)) + ' de ' + grupos.length + ' grupo' + (grupos.length === 1 ? '' : 's') + '.'
+      : a.estado === 'erro' ? 'Não deu certo.'
+      : a.estado === 'expirou' ? 'Parei de acompanhar depois de ' + ER_MANUAL_MAX_MIN + ' min. Veja o resultado em Retirados.'
+      : 'Não consegui acompanhar: ' + (a.erro || '') + '.';
+    h += '<div class="as-sinc" style="margin-top:10px"><strong>' + erEsc(est) + '</strong></div>';
+    if (a.erro && a.estado !== 'sumiu') h += '<div class="er-man-erro">' + erEsc(a.erro) + '</div>';
+    if (a.pausado) h += '<div class="er-man-erro">A remoção pelo Tico foi pausada: ' + erEsc(a.pausado) + '</div>';
+    h += grupos.map(function(g) {
+      var r = !a.resultados ? (a.estado === 'feito' || a.estado === 'erro' ? '' : 'aguardando') : g.estado === 'ok' ? 'removido' + (g.por ? ' por ' + g.por : '') : (g.detalhe || g.estado || '');
+      return '<div class="er-man-res-g">' + (a.resultados ? (g.estado === 'ok' ? '✓ ' : '✗ ') : '') + erEsc(g.nome || g.jid) + (r ? ': ' + erEsc(r) : '') + '</div>';
+    }).join('');
+    if (!erManualAndando()) h += '<div class="er-man-barra"><button class="btn er-btn" onclick="erManualNovo()">Retirar outro contato</button></div>';
+  }
+  if (m.erro) h += '<div class="er-man-erro">' + erEsc(m.erro) + '</div>';
+  box.innerHTML = h;
+  erManualBotao();
+}
+function erManualNovo() {
+  var m = ER.manual; erManualParar();
+  m.previa = null; m.andamento = null; m.erro = ''; m.sel = {};
+  var i = erManualEl().querySelector('.er-man-tel'); i.value = ''; erManualDesenhar(); i.focus();
 }
 
 function asData(iso) {
