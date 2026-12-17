@@ -4155,26 +4155,65 @@ function agRender() {
 // Só leitura: quem comprou há pouco e se já está nos grupos com regra, quem está
 // para sair (fila do Tico, carência, vencendo sem renovação), quem saiu e quem
 // tem direito e não está. Conversa e fila de inclusão vêm do baileys pelo proxy.
-var ER = { dados: null, carregando: false, soIncompletos: true, vis: {} };
+var ER = { dados: null, carregando: false, soIncompletos: true, vis: {}, seq: 0, timer: null, refaz: null, refazSeguidas: 0 };
+var ER_MAX_LINHAS = 300; // por tabela na tela; o CSV leva tudo
+function erEsc(s) { return escapeHtml(s == null ? '' : String(s)); }
 var ER_ETAPA = { inicio: 'Começou a conversa', boas_vindas: 'Recebeu as boas-vindas', email: 'Informando o e-mail', codigo: 'Aguardando o código do e-mail',
   salvo: 'Aguardando salvar o contato e responder SIM', estados: 'Escolhendo os grupos por estado', na_fila: 'Na fila de inclusão',
   aguardando_equipe: 'Aguardando a equipe', fim: 'Conversa encerrada' };
 var ER_MOTIVO = { nao_verificado: 'Balcão sem verificação', verificacao_pendente: 'Verificação pendente' };
 var ER_DIREITO = { ativo: 'Assinatura', excecao: 'Exceção', concierge: 'Cliente do concierge' };
-function erCarregar(forcar) {
+// Silenciosa: refaz a leitura por trás (grupos atualizando no proxy) sem trocar
+// o corpo nem mexer no contador. Só a resposta da chamada mais recente vale.
+function erPararContador() { if (ER.timer) { clearInterval(ER.timer); ER.timer = null; } }
+function erCarregar(forcar, silencioso) {
   var corpo = document.getElementById('er-corpo');
-  if (!ER.dados) corpo.innerHTML = '<div class="as-vazio">Conferindo os grupos… (a primeira leitura leva cerca de 30 s)</div>';
-  document.getElementById('er-sinc').textContent = 'Carregando…';
+  var seq = ++ER.seq;
+  if (!silencioso) {
+    ER.refazSeguidas = 0;
+    if (ER.refaz) { clearTimeout(ER.refaz); ER.refaz = null; }
+    erPararContador();
+    if (!ER.dados) {
+      var ini = Date.now();
+      var tique = function() {
+        var s = Math.floor((Date.now() - ini) / 1000);
+        corpo.innerHTML = '<div class="as-vazio">Conferindo os grupos… ' + s + 's' + (s >= 20 ? ' (a leitura dos grupos no WhatsApp pode levar até 1 minuto)' : '') + '</div>';
+      };
+      tique(); ER.timer = setInterval(tique, 1000);
+    }
+    document.getElementById('er-sinc').textContent = 'Carregando…';
+  }
   var dias = document.getElementById('er-dias').value || '14';
   ER.carregando = true;
   fetch(AS_PROXY + '/hubla/entradas-retiradas?dias=' + encodeURIComponent(dias) + (forcar ? '&forcar=1' : '')).then(function(r){ return r.json(); }).then(function(d) {
+    if (seq !== ER.seq) return; // resposta velha
     ER.carregando = false;
+    if (!silencioso) erPararContador();
     if (!d || !d.ok) throw new Error((d && d.erro) || 'falha ao carregar');
-    ER.dados = d; erRender();
+    ER.dados = d;
+    try { erRender(); } catch (e) {
+      console.error(e);
+      var msg = 'Os dados chegaram, mas a tela não conseguiu montar: ' + erEsc(e && e.message) + '. Avise o suporte com esta mensagem.';
+      corpo.innerHTML = '<div class="as-vazio">' + msg + '</div>';
+      document.getElementById('er-sinc').innerHTML = msg;
+      return;
+    }
+    if (ER.refaz) { clearTimeout(ER.refaz); ER.refaz = null; }
+    if (d.gruposAtualizando && ER.refazSeguidas < 3) {
+      ER.refazSeguidas++;
+      ER.refaz = setTimeout(function() {
+        ER.refaz = null;
+        var painel = document.getElementById('panel-assin');
+        if (AS.aba === 'er' && painel && painel.classList.contains('active')) erCarregar(false, true);
+      }, 50000);
+    } else if (!d.gruposAtualizando) ER.refazSeguidas = 0;
   }).catch(function(e) {
+    if (seq !== ER.seq) return;
     ER.carregando = false;
-    document.getElementById('er-sinc').textContent = 'Erro: ' + e.message;
-    if (!ER.dados) corpo.innerHTML = '<div class="as-vazio">Não foi possível carregar: ' + escapeHtml(e.message) + '</div>';
+    if (!silencioso) erPararContador();
+    var m = (e && e.message) || String(e);
+    document.getElementById('er-sinc').textContent = 'Erro: ' + m;
+    if (!ER.dados) corpo.innerHTML = '<div class="as-vazio">Não foi possível carregar: ' + erEsc(m) + '</div>';
   });
 }
 function erQuando(iso) {
@@ -4188,27 +4227,27 @@ function erDiaMes(iso) {
 function erTel(p) { return String((p && p.telefone) || '').replace(/\D/g, ''); }
 function erPessoa(p) {
   var tel = erTel(p);
-  return '<div class="as-nome">' + escapeHtml(p.nome || '(sem nome)') + '</div><div class="as-sub">' + escapeHtml(p.email || '') +
+  return '<div class="as-nome">' + erEsc(p.nome || '(sem nome)') + '</div><div class="as-sub">' + erEsc(p.email || '') +
     (p.email && tel ? ' · ' : '') + (tel ? '<span style="white-space:nowrap">+' + tel + ' · <a href="https://wa.me/' + tel + '" target="_blank" rel="noopener">WhatsApp</a></span>' : '') + '</div>';
 }
 function erDiasTexto(n) { return n === 0 ? 'hoje' : 'há ' + n + ' dia' + (n === 1 ? '' : 's'); }
 function erComprou(p) {
-  if (p.inicio) return '<div style="font-weight:600">' + escapeHtml(p.oferta || '—') + '</div><div class="as-sub">' + asData(p.inicio) + ' · ' + erDiasTexto(p.dias) + (p.retorno ? ' · retorno' : '') + '</div>';
+  if (p.inicio) return '<div style="font-weight:600">' + erEsc(p.oferta || '—') + '</div><div class="as-sub">' + asData(p.inicio) + ' · ' + erDiasTexto(p.dias) + (p.retorno ? ' · retorno' : '') + '</div>';
   return erDireito(p);
 }
 function erDireito(p) {
   var por = p.direitoPor === 'ativo' ? (p.oferta || ER_DIREITO.ativo) : (ER_DIREITO[p.direitoPor] || '—');
-  return '<div style="font-weight:600">' + escapeHtml(por) + '</div><div class="as-sub">' + (p.fim ? 'até ' + asData(p.fim) : 'sem data de fim') + '</div>';
+  return '<div style="font-weight:600">' + erEsc(por) + '</div><div class="as-sub">' + (p.fim ? 'até ' + asData(p.fim) : 'sem data de fim') + '</div>';
 }
 function erGrupos(p) {
   if (p.semTelefone) return '<span class="as-sub">sem telefone no cadastro (não dá para conferir)</span>';
   var gs = p.grupos || [];
   if (!gs.length) return '—';
   return '<div class="as-grupos-tags">' + gs.map(function(g) {
-    if (g.esta) return '<span class="as-grupo-tag er-tag-ok" title="Já está">✓ ' + escapeHtml(g.nome) + '</span>';
-    if (g.balcao) return '<span class="as-grupo-tag er-tag-bal" title="' + (g.balcao === 'pendente' ? 'Formulário enviado, aguardando análise' : 'Não enviou o formulário do Balcão') + '">' + escapeHtml(g.nome) + ' · falta verificação</span>';
-    if (g.opcional) return '<span class="as-grupo-tag er-tag-opc" title="Grupo por estado: a pessoa escolhe">' + escapeHtml(g.nome) + ' · opcional</span>';
-    return '<span class="as-grupo-tag er-tag-falta" title="Falta entrar">' + escapeHtml(g.nome) + '</span>';
+    if (g.esta) return '<span class="as-grupo-tag er-tag-ok" title="Já está">✓ ' + erEsc(g.nome) + '</span>';
+    if (g.balcao) return '<span class="as-grupo-tag er-tag-bal" title="' + (g.balcao === 'pendente' ? 'Formulário enviado, aguardando análise' : 'Não enviou o formulário do Balcão') + '">' + erEsc(g.nome) + ' · falta verificação</span>';
+    if (g.opcional) return '<span class="as-grupo-tag er-tag-opc" title="Grupo por estado: a pessoa escolhe">' + erEsc(g.nome) + ' · opcional</span>';
+    return '<span class="as-grupo-tag er-tag-falta" title="Falta entrar">' + erEsc(g.nome) + '</span>';
   }).join('') + '</div>';
 }
 function erConversaTexto(p) {
@@ -4222,7 +4261,7 @@ function erConversaTexto(p) {
 function erConversa(p) {
   var partes = erConversaTexto(p);
   if (!partes.length) return '<span class="as-sub">—</span>';
-  return partes.map(function(x, i){ return '<div' + (i ? ' class="as-sub"' : '') + '>' + escapeHtml(x) + '</div>'; }).join('');
+  return partes.map(function(x, i){ return '<div' + (i ? ' class="as-sub"' : '') + '>' + erEsc(x) + '</div>'; }).join('');
 }
 // Pendente de inclusão: conversa em andamento (etapa diferente de fim) ou na fila.
 function erPendente(p) { return !!(p.naFila || (p.conversa && p.conversa.etapa && p.conversa.etapa !== 'fim')); }
@@ -4240,13 +4279,15 @@ function erIrPara(id) { var el = document.getElementById(id); if (el) el.scrollI
 function erSoIncompletos(v) { ER.soIncompletos = !!v; erRender(); }
 function erTabela(cab, linhas, vazio) {
   if (!linhas.length) return '<div class="as-vazio" style="padding:12px 0">' + vazio + '</div>';
-  return '<table class="as-tabela"><thead><tr>' + cab.map(function(h){ return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + linhas.join('') + '</tbody></table>';
+  // Na tela, no máximo ER_MAX_LINHAS por tabela (milhares travariam o navegador).
+  var corte = linhas.length > ER_MAX_LINHAS ? '<tr><td colspan="' + cab.length + '" class="as-sub" style="text-align:center;padding:10px">mostrando ' + ER_MAX_LINHAS + ' de ' + linhas.length + ', use a busca para filtrar</td></tr>' : '';
+  return '<table class="as-tabela"><thead><tr>' + cab.map(function(h){ return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + linhas.slice(0, ER_MAX_LINHAS).join('') + corte + '</tbody></table>';
 }
 function erRender() {
   var d = ER.dados; if (!d) return;
   var inc = d.inclusao || {};
-  var sinc = 'Grupos lidos em <strong>' + erQuando(d.gruposLidosEm) + '</strong>' + (d.hublaAtualizadoEm ? ' · Hubla de ' + erQuando(d.hublaAtualizadoEm) : '');
-  if (inc.erro) sinc += ' · <span style="color:var(--accent)">fila de inclusão indisponível: ' + escapeHtml(inc.erro) + '</span>';
+  var sinc = 'Grupos lidos em <strong>' + erQuando(d.gruposLidosEm) + '</strong>' + (d.hublaAtualizadoEm ? ' · Hubla de ' + erQuando(d.hublaAtualizadoEm) : '') + (d.gruposAtualizando ? ' · atualizando os grupos em segundo plano' : '');
+  if (inc.erro) sinc += ' · <span style="color:var(--accent)">fila de inclusão indisponível: ' + erEsc(inc.erro) + '</span>';
   else sinc += ' · fila de inclusão ' + (inc.pausado ? '<strong style="color:var(--accent)">pausada</strong>' : (inc.ativo === false ? '<strong>desligada</strong>' : '<strong>ativa</strong>')) + ', ' + (inc.filaTotal || 0) + ' na fila';
   document.getElementById('er-sinc').innerHTML = sinc;
   var q = (document.getElementById('er-busca').value || '').toLowerCase().trim();
@@ -4297,22 +4338,22 @@ function erRender() {
   var RG_MODO = { off: 'desligada', on: 'ligada', sombra: 'em sombra (só lista quem sairia)' };
   var modo = rem.pausado ? 'pausada' : (RG_MODO[rem.modo] || rem.modo || '—');
   h += '<div class="card" id="er-sec-retiradas"><div class="er-cab"><h4 class="ap-h">Retiradas</h4>' + csv('retiradas') + '</div>';
-  h += '<div class="as-sinc">Remoção pelo Tico <strong>' + escapeHtml(modo) + '</strong>' + (rem.pausado && rem.pausado.motivo ? ': ' + escapeHtml(rem.pausado.motivo) : '') +
+  h += '<div class="as-sinc">Remoção pelo Tico <strong>' + erEsc(modo) + '</strong>' + (rem.pausado && rem.pausado.motivo ? ': ' + erEsc(rem.pausado.motivo) : '') +
     ' · carência de ' + (rem.carenciaDias || 0) + ' dia' + (rem.carenciaDias === 1 ? '' : 's') + ' · <a href="#" style="color:var(--blue)" onclick="asTrocaVisao(\'grupos\');return false">ver em Grupos × acesso</a>' +
-    (rem.erroCandidatos ? '<div style="color:var(--accent)">Não consegui conferir a fila do Tico: ' + escapeHtml(rem.erroCandidatos) + '</div>' : '') + '</div>';
+    (rem.erroCandidatos ? '<div style="color:var(--accent)">Não consegui conferir a fila do Tico: ' + erEsc(rem.erroCandidatos) + '</div>' : '') + '</div>';
   h += '<div class="er-sub-h">Prestes a sair (' + prestes.length + ')</div>';
   h += erTabela(['Pessoa', 'Motivo e quando', 'Grupos'], prestes.map(function(x) {
-    var mq = x.tipo === 'fila' ? '<span class="as-badge er-b-fila">na fila do Tico agora</span><div class="as-sub">' + escapeHtml(x.motivo || '') + '</div>'
+    var mq = x.tipo === 'fila' ? '<span class="as-badge er-b-fila">na fila do Tico agora</span><div class="as-sub">' + erEsc(x.motivo || '') + '</div>'
       : x.tipo === 'carencia' ? '<span class="as-badge er-b-carencia">na carência</span><div class="as-sub">venceu em ' + asData(x.p.venceuEm) + ' · sai em ' + erDiaMes(x.quando) + '</div>'
-      : '<span class="as-badge er-b-vence">vence em ' + x.p.diasRestantes + ' dia' + (x.p.diasRestantes === 1 ? '' : 's') + '</span><div class="as-sub">' + escapeHtml(x.p.oferta || '') + ' · ' + asData(x.quando) + ' · sem renovação automática</div>';
-    return '<tr><td data-l="Pessoa">' + erPessoa(x.p) + '</td><td data-l="Motivo">' + mq + '</td><td data-l="Grupos"><div class="as-grupos-tags">' + x.grupos.map(function(g){ return '<span class="as-grupo-tag">' + escapeHtml(g) + '</span>'; }).join('') + '</div></td></tr>';
+      : '<span class="as-badge er-b-vence">vence em ' + x.p.diasRestantes + ' dia' + (x.p.diasRestantes === 1 ? '' : 's') + '</span><div class="as-sub">' + erEsc(x.p.oferta || '') + ' · ' + asData(x.quando) + ' · sem renovação automática</div>';
+    return '<tr><td data-l="Pessoa">' + erPessoa(x.p) + '</td><td data-l="Motivo">' + mq + '</td><td data-l="Grupos"><div class="as-grupos-tags">' + x.grupos.map(function(g){ return '<span class="as-grupo-tag">' + erEsc(g) + '</span>'; }).join('') + '</div></td></tr>';
   }), 'Ninguém para sair agora.');
   h += '<div class="er-sub-h" id="er-sec-retirados">Retirados nos últimos ' + (d.parametros && d.parametros.removidosDias || 30) + ' dias (' + removidos.length + ')</div>';
   h += erTabela(['Quando', 'Pessoa', 'Grupos e resultado'], removidos.map(function(x) {
     return '<tr><td data-l="Quando">' + erQuando(x.em) + '</td><td data-l="Pessoa">' + erPessoa(x) +
-      ((x.motivos || []).length ? '<div class="as-sub">' + escapeHtml(x.motivos.map(function(m){ return AG_ROT[m] || ER_MOTIVO[m] || m; }).join(', ')) + (x.invasor ? ' · entrou sem cadastro' : '') + '</div>' : '') + '</td>' +
-      '<td data-l="Resultado">' + (x.erro ? '<div style="color:var(--accent)">' + escapeHtml(x.erro) + '</div>' : '') + (x.grupos || []).map(function(g) {
-        return '<div class="as-sub">' + escapeHtml(g.nome || g.jid) + ': ' + escapeHtml(g.estado === 'ok' ? 'removido' + (g.por ? ' por ' + g.por : '') : (g.detalhe || g.estado)) + '</div>';
+      ((x.motivos || []).length ? '<div class="as-sub">' + erEsc(x.motivos.map(function(m){ return AG_ROT[m] || ER_MOTIVO[m] || m; }).join(', ')) + (x.invasor ? ' · entrou sem cadastro' : '') + '</div>' : '') + '</td>' +
+      '<td data-l="Resultado">' + (x.erro ? '<div style="color:var(--accent)">' + erEsc(x.erro) + '</div>' : '') + (x.grupos || []).map(function(g) {
+        return '<div class="as-sub">' + erEsc(g.nome || g.jid) + ': ' + erEsc(g.estado === 'ok' ? 'removido' + (g.por ? ' por ' + g.por : '') : (g.detalhe || g.estado)) + '</div>';
       }).join('') + '</td></tr>';
   }), 'Ninguém foi retirado no período.');
   h += '</div>';
@@ -4320,8 +4361,8 @@ function erRender() {
   h += '<div class="card" id="er-sec-faltando"><div class="er-cab"><h4 class="ap-h">Deveria estar e não está (' + faltando.length + ')</h4>' + csv('faltando') + '</div>';
   h += '<div class="as-aviso" style="margin:0 0 8px">Tem direito ao grupo e não está nele. Não entra quem comprou no período (está em Entradas) nem quem só falta no Balcão sem a verificação aprovada.</div>';
   h += erTabela(['Pessoa', 'Direito por', 'Faltam', 'Conversa'], faltando.map(function(p) {
-    var falta = '<div class="as-grupos-tags">' + (p.faltam || []).map(function(g){ return '<span class="as-grupo-tag er-tag-falta">' + escapeHtml(g) + '</span>'; }).join('') + '</div>' +
-      ((p.faltamOpcionais || []).length ? '<div class="as-sub" style="margin-top:4px">opcionais: ' + escapeHtml(p.faltamOpcionais.join(', ')) + '</div>' : '');
+    var falta = '<div class="as-grupos-tags">' + (p.faltam || []).map(function(g){ return '<span class="as-grupo-tag er-tag-falta">' + erEsc(g) + '</span>'; }).join('') + '</div>' +
+      ((p.faltamOpcionais || []).length ? '<div class="as-sub" style="margin-top:4px">opcionais: ' + erEsc(p.faltamOpcionais.join(', ')) + '</div>' : '');
     return '<tr><td data-l="Pessoa">' + erPessoa(p) + '</td><td data-l="Direito por">' + erDireito(p) + '</td><td data-l="Faltam">' + falta + '</td><td data-l="Conversa">' + erConversa(p) + '</td></tr>';
   }), 'Todo mundo com direito está nos grupos obrigatórios.');
   h += '<div class="as-sinc" style="margin-top:10px">' + (t.faltandoSoOpcionais || 0) + ' só não estão em grupos opcionais (por estado) · ' + (t.semTelefone || 0) + ' sem telefone no cadastro (não conferidos) · ' +
