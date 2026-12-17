@@ -33,6 +33,8 @@
         "function acInput(",
         "function acSelect(",
         "function asCarregar(",
+        "function erCarregar(",
+        "id=\"as-bloco-er\"",
         "id=\"panel-assin\"",
         "function anunciosAbrir(",
         "id=\"panel-anuncios\""

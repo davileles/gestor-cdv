@@ -449,6 +449,19 @@ body[data-tema="light"] textarea.out{color:var(--text)}
 .as-grupos-tags{display:flex;flex-wrap:wrap;gap:4px}
 .as-grupo-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px;background:var(--surface2);color:var(--muted);white-space:nowrap}
 .as-aviso{font-size:12px;color:var(--muted2);margin:-4px 0 12px}
+/* Entradas e retiradas (aba Assinaturas, desde 17/12/2026) */
+.er-tag-ok{background:rgba(47,179,122,.15);color:#2fb37a}
+.er-tag-falta{background:rgba(255,88,94,.18);color:var(--accent)}
+.er-tag-opc{background:transparent;border:1px dashed var(--border2);color:var(--muted2)}
+.er-tag-bal{background:rgba(240,160,32,.15);color:#f0a020}
+.er-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.er-cab .ap-h{margin:0}
+.er-sub-h{font-size:13px;font-weight:800;margin:16px 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.er-sub-h .chk-box{font-weight:500}
+.er-b-fila{background:rgba(255,88,94,.15);color:var(--accent)}.er-b-carencia{background:rgba(240,160,32,.15);color:#f0a020}.er-b-vence{background:rgba(18,110,255,.15);color:var(--blue)}
+.er-b-todos{background:rgba(47,179,122,.15);color:#2fb37a}
+.er-btn{background:#3f3f3f;color:#aaa;font-size:12px;padding:6px 12px;width:auto;margin:0}
+@media (max-width:700px){#er-busca{min-width:0!important}}
 .bl-filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .bl-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px}
 .bl-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
@@ -1573,6 +1586,7 @@ body[data-tema="light"] #panel-conteudo{--ok:#1f8a5b;--warn:#b26a00}
   <div class="as-visoes">
     <button class="dash-chip on" id="as-v-assin" onclick="asTrocaVisao('assin')">Assinaturas</button>
     <button class="dash-chip" id="as-v-grupos" onclick="asTrocaVisao('grupos')">Grupos × acesso</button>
+    <button class="dash-chip" id="as-v-er" onclick="asTrocaVisao('er')">Entradas e retiradas</button>
     <button class="dash-chip" id="as-v-acesso" onclick="asTrocaVisao('acesso')">Exceções</button>
     <button class="dash-chip" id="as-v-regras" onclick="asTrocaVisao('regras')">Regras de acesso</button>
     <button class="dash-chip" id="as-v-contatos" onclick="asTrocaVisao('contatos')">Google Contatos</button>
@@ -1683,6 +1697,19 @@ body[data-tema="light"] #panel-conteudo{--ok:#1f8a5b;--warn:#b26a00}
     <div class="as-filtros"><input type="search" id="ag-busca" placeholder="Buscar nome, e-mail, telefone ou grupo" oninput="agRender()"/></div>
     <div class="card" style="padding:0;overflow:hidden"><div id="ag-lista"></div></div>
     <div class="card" style="padding:0;overflow:hidden"><div id="ag-grupos"></div></div>
+  </div>
+  <div id="as-bloco-er" style="display:none">
+    <div class="as-topo">
+      <div class="as-sinc" id="er-sinc">—</div>
+      <button class="btn" style="background:#3f3f3f;color:#aaa;font-size:12px;padding:7px 14px;width:auto;margin:0" onclick="erCarregar(true)">↻ Atualizar</button>
+    </div>
+    <div class="as-aviso">Esta tela só mostra, não inclui nem remove ninguém. Quem inclui é a própria pessoa, pelo link dos grupos, ou a fila de inclusão do Tico na conversa do WhatsApp. Quem remove é o Tico (visão Grupos × acesso). Grupos de emissões por estado são opcionais: cada pessoa escolhe os seus.</div>
+    <div class="as-kpis" id="er-kpis"></div>
+    <div class="as-filtros">
+      <input type="search" id="er-busca" placeholder="Buscar nome, e-mail ou telefone" oninput="erRender()" autocomplete="off" style="min-width:280px"/>
+      <label style="font-size:12px;display:flex;align-items:center;gap:6px;margin:0;text-transform:none;letter-spacing:0">Entradas dos últimos <select id="er-dias" onchange="erCarregar(false)" style="width:auto;min-width:0"><option value="7">7 dias</option><option value="14" selected>14 dias</option><option value="30">30 dias</option></select></label>
+    </div>
+    <div id="er-corpo"><div class="as-vazio">Carregando…</div></div>
   </div>
   <div id="as-bloco-assin">
   <div class="as-topo">
@@ -2337,7 +2364,7 @@ body[data-tema="light"] #panel-conteudo{--ok:#1f8a5b;--warn:#b26a00}
   var PROXY = 'https://cdv-proxy-production.up.railway.app';
   var ROTAS = ['/ofertas/aprovar','/ofertas/aprovar-e-enviar','/ofertas/enviar','/ofertas/publicar','/ofertas/rejeitar','/ofertas/rejeitar-todas','/ofertas/mensagem/','/passagens/excluir','/hubla/assinaturas/sincronizar','/ofertas/prorrogar','/hubla/painel/excecoes','/hubla/painel/excecoes/excluir','/hubla/painel/retirar-acesso','/hubla/regras-acesso','/hubla/regras-acesso/simular','/hubla/regras-acesso/aplicar','/hubla/grupos-remocao/config','/hubla/grupos-remocao/retomar','/hubla/grupos-remocao/rodar','/hubla/grupos-remocao/excecao','/hubla/grupos-clube','/hubla/painel/ajustes','/hubla/painel/ajustes/excluir','/balcao/verificacoes/status','/balcao/verificacoes/telefone','/balcao/verificacoes/sugestao','/balcao/vincular','/notas/','/redes/'];
   // Leituras de conteúdo (desde 13/10/2026 também exigem a chave).
-  var ROTAS_GET = ['/conteudo/','/ofertas/mensagem/','/ofertas/pendentes','/ofertas/enviadas','/passagens/listar','/voos/precos','/hubla/assinaturas','/hubla/grupos-auditoria','/hubla/painel/sem-assinatura','/hubla/painel/excecoes','/hubla/regras-acesso','/hubla/grupos-remocao','/hubla/grupos-clube','/hubla/painel/ajustes','/hubla/contatos','/hubla/contatos/relatorio','/balcao/verificacoes','/balcao/grupo','/balcao/arquivo/','/notas/','/redes/','/anuncios'];
+  var ROTAS_GET = ['/conteudo/','/ofertas/mensagem/','/ofertas/pendentes','/ofertas/enviadas','/passagens/listar','/voos/precos','/hubla/assinaturas','/hubla/grupos-auditoria','/hubla/entradas-retiradas','/hubla/painel/sem-assinatura','/hubla/painel/excecoes','/hubla/regras-acesso','/hubla/grupos-remocao','/hubla/grupos-clube','/hubla/painel/ajustes','/hubla/contatos','/hubla/contatos/relatorio','/balcao/verificacoes','/balcao/grupo','/balcao/arquivo/','/notas/','/redes/','/anuncios'];
   var _orig = window.fetch.bind(window);
   function lerChave(){
     var k = '';
@@ -2572,23 +2599,26 @@ var AS = { dados: null, visao: 'vencendo', limite: 100, poll: null, aba: 'assin'
 var AS_PROXY = 'https://cdv-proxy-production.up.railway.app';
 var AS_DIA = 86400000;
 
-function asAbrir() { if (AS.aba === 'grupos') { if (!AG.dados) agCarregar(false); } else if (!AS.dados) asCarregar(); }
+function asAbrir() { if (AS.aba === 'er') { if (!ER.dados) erCarregar(false); return; } if (AS.aba === 'grupos') { if (!AG.dados) agCarregar(false); } else if (!AS.dados) asCarregar(); }
 
 function asTrocaVisao(v) {
   AS.aba = v;
   document.getElementById('as-v-assin').classList.toggle('on', v === 'assin');
   document.getElementById('as-v-grupos').classList.toggle('on', v === 'grupos');
+  document.getElementById('as-v-er').classList.toggle('on', v === 'er');
   document.getElementById('as-v-acesso').classList.toggle('on', v === 'acesso');
   document.getElementById('as-v-regras').classList.toggle('on', v === 'regras');
   document.getElementById('as-v-contatos').classList.toggle('on', v === 'contatos');
   document.getElementById('as-bloco-contatos').style.display = v === 'contatos' ? '' : 'none';
   document.getElementById('as-bloco-assin').style.display = v === 'assin' ? '' : 'none';
   document.getElementById('as-bloco-grupos').style.display = v === 'grupos' ? '' : 'none';
+  document.getElementById('as-bloco-er').style.display = v === 'er' ? '' : 'none';
   document.getElementById('as-bloco-acesso').style.display = v === 'acesso' ? '' : 'none';
   document.getElementById('as-bloco-regras').style.display = v === 'regras' ? '' : 'none';
   if (v === 'acesso') { apCarregar(); return; }
   if (v === 'regras') { if (!AR.dados) arCarregar(); return; }
   if (v === 'contatos') { gcCarregar(); return; }
+  if (v === 'er') { erCarregar(false); return; }
   asAbrir();
 }
 
@@ -4108,6 +4138,216 @@ function agRender() {
         '</td><td data-l="Vencido">' + g.vencido + '</td><td data-l="Sem direito">' + (g.semDireito || 0) + '</td><td data-l="Sem cadastro">' + g.semCadastro +
         '</td><td data-l="Concierge">' + g.concierge + '</td><td data-l="Exceção">' + (g.excecao || 0) + '</td><td data-l="Admins">' + g.admins + '</td></tr>';
     }).join('') + '</tbody></table>';
+}
+
+// ── Entradas e retiradas (GET /hubla/entradas-retiradas, desde 17/12/2026) ──
+// Só leitura: quem comprou há pouco e se já está nos grupos com regra, quem está
+// para sair (fila do Tico, carência, vencendo sem renovação), quem saiu e quem
+// tem direito e não está. Conversa e fila de inclusão vêm do baileys pelo proxy.
+var ER = { dados: null, carregando: false, soIncompletos: true, vis: {} };
+var ER_ETAPA = { inicio: 'Começou a conversa', boas_vindas: 'Recebeu as boas-vindas', email: 'Informando o e-mail', codigo: 'Aguardando o código do e-mail',
+  salvo: 'Aguardando salvar o contato e responder SIM', estados: 'Escolhendo os grupos por estado', na_fila: 'Na fila de inclusão',
+  aguardando_equipe: 'Aguardando a equipe', fim: 'Conversa encerrada' };
+var ER_MOTIVO = { nao_verificado: 'Balcão sem verificação', verificacao_pendente: 'Verificação pendente' };
+var ER_DIREITO = { ativo: 'Assinatura', excecao: 'Exceção', concierge: 'Cliente do concierge' };
+function erCarregar(forcar) {
+  var corpo = document.getElementById('er-corpo');
+  if (!ER.dados) corpo.innerHTML = '<div class="as-vazio">Conferindo os grupos… (a primeira leitura leva cerca de 30 s)</div>';
+  document.getElementById('er-sinc').textContent = 'Carregando…';
+  var dias = document.getElementById('er-dias').value || '14';
+  ER.carregando = true;
+  fetch(AS_PROXY + '/hubla/entradas-retiradas?dias=' + encodeURIComponent(dias) + (forcar ? '&forcar=1' : '')).then(function(r){ return r.json(); }).then(function(d) {
+    ER.carregando = false;
+    if (!d || !d.ok) throw new Error((d && d.erro) || 'falha ao carregar');
+    ER.dados = d; erRender();
+  }).catch(function(e) {
+    ER.carregando = false;
+    document.getElementById('er-sinc').textContent = 'Erro: ' + e.message;
+    if (!ER.dados) corpo.innerHTML = '<div class="as-vazio">Não foi possível carregar: ' + escapeHtml(e.message) + '</div>';
+  });
+}
+function erQuando(iso) {
+  if (!iso) return '—';
+  try { return new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return '—'; }
+}
+function erDiaMes(iso) {
+  if (!iso) return '—';
+  try { return new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }); } catch (e) { return '—'; }
+}
+function erTel(p) { return String((p && p.telefone) || '').replace(/\D/g, ''); }
+function erPessoa(p) {
+  var tel = erTel(p);
+  return '<div class="as-nome">' + escapeHtml(p.nome || '(sem nome)') + '</div><div class="as-sub">' + escapeHtml(p.email || '') +
+    (p.email && tel ? ' · ' : '') + (tel ? '<span style="white-space:nowrap">+' + tel + ' · <a href="https://wa.me/' + tel + '" target="_blank" rel="noopener">WhatsApp</a></span>' : '') + '</div>';
+}
+function erDiasTexto(n) { return n === 0 ? 'hoje' : 'há ' + n + ' dia' + (n === 1 ? '' : 's'); }
+function erComprou(p) {
+  if (p.inicio) return '<div style="font-weight:600">' + escapeHtml(p.oferta || '—') + '</div><div class="as-sub">' + asData(p.inicio) + ' · ' + erDiasTexto(p.dias) + (p.retorno ? ' · retorno' : '') + '</div>';
+  return erDireito(p);
+}
+function erDireito(p) {
+  var por = p.direitoPor === 'ativo' ? (p.oferta || ER_DIREITO.ativo) : (ER_DIREITO[p.direitoPor] || '—');
+  return '<div style="font-weight:600">' + escapeHtml(por) + '</div><div class="as-sub">' + (p.fim ? 'até ' + asData(p.fim) : 'sem data de fim') + '</div>';
+}
+function erGrupos(p) {
+  if (p.semTelefone) return '<span class="as-sub">sem telefone no cadastro (não dá para conferir)</span>';
+  var gs = p.grupos || [];
+  if (!gs.length) return '—';
+  return '<div class="as-grupos-tags">' + gs.map(function(g) {
+    if (g.esta) return '<span class="as-grupo-tag er-tag-ok" title="Já está">✓ ' + escapeHtml(g.nome) + '</span>';
+    if (g.balcao) return '<span class="as-grupo-tag er-tag-bal" title="' + (g.balcao === 'pendente' ? 'Formulário enviado, aguardando análise' : 'Não enviou o formulário do Balcão') + '">' + escapeHtml(g.nome) + ' · falta verificação</span>';
+    if (g.opcional) return '<span class="as-grupo-tag er-tag-opc" title="Grupo por estado: a pessoa escolhe">' + escapeHtml(g.nome) + ' · opcional</span>';
+    return '<span class="as-grupo-tag er-tag-falta" title="Falta entrar">' + escapeHtml(g.nome) + '</span>';
+  }).join('') + '</div>';
+}
+function erConversaTexto(p) {
+  var partes = [];
+  if (p.naFila) partes.push(p.naFila.posicao === 0 ? 'Sendo incluído agora' : 'Na fila de inclusão (' + p.naFila.posicao + 'º)');
+  var cv = p.conversa;
+  if (cv && cv.etapa && !(p.naFila && cv.etapa === 'na_fila')) partes.push((ER_ETAPA[cv.etapa] || cv.etapa) + (cv.atualizadoEm ? ' · ' + erQuando(cv.atualizadoEm) : ''));
+  if (p.boasVindasAgendada) partes.push('Boas-vindas agendada para ' + erQuando(p.boasVindasAgendada));
+  return partes;
+}
+function erConversa(p) {
+  var partes = erConversaTexto(p);
+  if (!partes.length) return '<span class="as-sub">—</span>';
+  return partes.map(function(x, i){ return '<div' + (i ? ' class="as-sub"' : '') + '>' + escapeHtml(x) + '</div>'; }).join('');
+}
+// Pendente de inclusão: conversa em andamento (etapa diferente de fim) ou na fila.
+function erPendente(p) { return !!(p.naFila || (p.conversa && p.conversa.etapa && p.conversa.etapa !== 'fim')); }
+function erUltimaInteracao(p) {
+  var t = function(x){ return x ? new Date(x).getTime() : 0; };
+  return Math.max(t(p.conversa && p.conversa.atualizadoEm), t(p.naFila && p.naFila.criadoEm));
+}
+function erBusca(p, q) {
+  if (!q) return true;
+  var qd = q.replace(/\D/g, '');
+  var txt = ((p.nome || '') + ' ' + (p.email || '')).toLowerCase();
+  return txt.indexOf(q) >= 0 || (qd.length >= 4 && erTel(p).indexOf(qd) >= 0);
+}
+function erIrPara(id) { var el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function erSoIncompletos(v) { ER.soIncompletos = !!v; erRender(); }
+function erTabela(cab, linhas, vazio) {
+  if (!linhas.length) return '<div class="as-vazio" style="padding:12px 0">' + vazio + '</div>';
+  return '<table class="as-tabela"><thead><tr>' + cab.map(function(h){ return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + linhas.join('') + '</tbody></table>';
+}
+function erRender() {
+  var d = ER.dados; if (!d) return;
+  var inc = d.inclusao || {};
+  var sinc = 'Grupos lidos em <strong>' + erQuando(d.gruposLidosEm) + '</strong>' + (d.hublaAtualizadoEm ? ' · Hubla de ' + erQuando(d.hublaAtualizadoEm) : '');
+  if (inc.erro) sinc += ' · <span style="color:var(--accent)">fila de inclusão indisponível: ' + escapeHtml(inc.erro) + '</span>';
+  else sinc += ' · fila de inclusão ' + (inc.pausado ? '<strong style="color:var(--accent)">pausada</strong>' : (inc.ativo === false ? '<strong>desligada</strong>' : '<strong>ativa</strong>')) + ', ' + (inc.filaTotal || 0) + ' na fila';
+  document.getElementById('er-sinc').innerHTML = sinc;
+  var q = (document.getElementById('er-busca').value || '').toLowerCase().trim();
+  var f = function(p){ return erBusca(p, q); };
+
+  // Entradas: pendentes de inclusão (entradas e faltando com conversa/fila) e as demais.
+  var todas = (d.entradas || []).concat(d.faltando || []);
+  var pend = todas.filter(erPendente).filter(f).sort(function(a, b){ return erUltimaInteracao(b) - erUltimaInteracao(a); });
+  var entradas = (d.entradas || []).filter(function(p){ return !erPendente(p); }).filter(f);
+  var entradasVis = ER.soIncompletos ? entradas.filter(function(p){ return !p.emTodos; }) : entradas;
+  // Retiradas: prestes a sair (fila do Tico, carência, vencendo) e retirados.
+  var rem = d.remocao || {};
+  var prestes = [];
+  (rem.candidatos || []).forEach(function(p) { prestes.push({ p: p, tipo: 'fila', ordem: 0, grupos: (p.grupos || []).map(function(g){ return g.nome; }),
+    motivo: (p.motivos || []).map(function(m){ return AG_ROT[m] || ER_MOTIVO[m] || m; }).join(', ') }); });
+  (rem.naCarencia || []).forEach(function(p) { prestes.push({ p: p, tipo: 'carencia', ordem: 1, quando: p.saiEm, grupos: (p.grupos || []).map(function(g){ return g.nome; }) }); });
+  (d.aVencer || []).forEach(function(p) { prestes.push({ p: p, tipo: 'vence', ordem: 2, quando: p.fim, grupos: p.grupos || [] }); });
+  prestes = prestes.filter(function(x){ return f(x.p); });
+  var removidos = (rem.removidos || []).filter(f);
+  var faltando = (d.faltando || []).filter(f);
+  ER.vis = { pend: pend, entradas: entradasVis, prestes: prestes, removidos: removidos, faltando: faltando };
+
+  var t = d.totais || {};
+  var k = function(id, cls, tit, n){ return '<button class="as-kpi ' + cls + '" onclick="erIrPara(\'' + id + '\')"><div class="as-kpi-t">' + tit + '</div><div class="as-kpi-v">' + n + '</div></button>'; };
+  document.getElementById('er-kpis').innerHTML =
+    k('er-sec-entradas', 'k-alerta', 'Pendentes de inclusão', todas.filter(erPendente).length) +
+    k('er-sec-compraram', 'k-info', 'Compraram (' + (d.diasEntrada || 14) + ' dias)', t.entradas || 0) +
+    k('er-sec-compraram', 'k-perigo', 'Compraram e faltam grupos', t.entradasIncompletas || 0) +
+    k('er-sec-retiradas', 'k-alerta', 'Prestes a sair', (rem.candidatos || []).length + (rem.naCarencia || []).length + (d.aVencer || []).length) +
+    k('er-sec-retirados', 'k-neutro', 'Retirados (' + (d.parametros && d.parametros.removidosDias || 30) + ' dias)', (rem.removidos || []).length) +
+    k('er-sec-faltando', 'k-perigo', 'Deveria estar e não está', t.faltando || 0);
+
+  var csv = function(s){ return '<button class="btn er-btn" onclick="erCsv(\'' + s + '\')" title="Baixa a lista desta seção (com a busca) em CSV">⬇ CSV</button>'; };
+  var h = '';
+  // ── Entradas
+  h += '<div class="card" id="er-sec-entradas"><div class="er-cab"><h4 class="ap-h">Entradas</h4>' + csv('entradas') + '</div>';
+  h += '<div class="er-sub-h">Pendentes de inclusão (' + pend.length + ')</div>';
+  h += erTabela(['Pessoa', 'Comprou', 'Conversa', 'Grupos'], pend.map(function(p) {
+    return '<tr><td data-l="Pessoa">' + erPessoa(p) + '</td><td data-l="Comprou">' + erComprou(p) + '</td><td data-l="Conversa">' + erConversa(p) + '</td><td data-l="Grupos">' + erGrupos(p) + '</td></tr>';
+  }), 'Ninguém com conversa de inclusão em andamento ou na fila.');
+  h += '<div class="er-sub-h" id="er-sec-compraram">Compraram nos últimos ' + (d.diasEntrada || 14) + ' dias (' + entradasVis.length + (ER.soIncompletos ? ' de ' + entradas.length : '') + ')' +
+    '<label class="chk-box" style="padding:5px 10px;font-size:12px"><input type="checkbox"' + (ER.soIncompletos ? ' checked' : '') + ' onchange="erSoIncompletos(this.checked)" style="width:auto;margin:0"/> Só quem ainda não está em todos</label></div>';
+  h += erTabela(['Pessoa', 'Comprou', 'Grupos', 'Conversa'], entradasVis.map(function(p) {
+    return '<tr><td data-l="Pessoa">' + erPessoa(p) + (p.emTodos ? '<div style="margin-top:4px"><span class="as-badge er-b-todos">em todos os grupos</span></div>' : '') + '</td><td data-l="Comprou">' + erComprou(p) + '</td><td data-l="Grupos">' + erGrupos(p) + '</td><td data-l="Conversa">' + erConversa(p) + '</td></tr>';
+  }), ER.soIncompletos && entradas.length ? 'Todos que compraram no período já estão nos grupos obrigatórios.' : 'Ninguém comprou no período.');
+  h += '</div>';
+  // ── Retiradas
+  var RG_MODO = { off: 'desligada', on: 'ligada', sombra: 'em sombra (só lista quem sairia)' };
+  var modo = rem.pausado ? 'pausada' : (RG_MODO[rem.modo] || rem.modo || '—');
+  h += '<div class="card" id="er-sec-retiradas"><div class="er-cab"><h4 class="ap-h">Retiradas</h4>' + csv('retiradas') + '</div>';
+  h += '<div class="as-sinc">Remoção pelo Tico <strong>' + escapeHtml(modo) + '</strong>' + (rem.pausado && rem.pausado.motivo ? ': ' + escapeHtml(rem.pausado.motivo) : '') +
+    ' · carência de ' + (rem.carenciaDias || 0) + ' dia' + (rem.carenciaDias === 1 ? '' : 's') + ' · <a href="#" style="color:var(--blue)" onclick="asTrocaVisao(\'grupos\');return false">ver em Grupos × acesso</a>' +
+    (rem.erroCandidatos ? '<div style="color:var(--accent)">Não consegui conferir a fila do Tico: ' + escapeHtml(rem.erroCandidatos) + '</div>' : '') + '</div>';
+  h += '<div class="er-sub-h">Prestes a sair (' + prestes.length + ')</div>';
+  h += erTabela(['Pessoa', 'Motivo e quando', 'Grupos'], prestes.map(function(x) {
+    var mq = x.tipo === 'fila' ? '<span class="as-badge er-b-fila">na fila do Tico agora</span><div class="as-sub">' + escapeHtml(x.motivo || '') + '</div>'
+      : x.tipo === 'carencia' ? '<span class="as-badge er-b-carencia">na carência</span><div class="as-sub">venceu em ' + asData(x.p.venceuEm) + ' · sai em ' + erDiaMes(x.quando) + '</div>'
+      : '<span class="as-badge er-b-vence">vence em ' + x.p.diasRestantes + ' dia' + (x.p.diasRestantes === 1 ? '' : 's') + '</span><div class="as-sub">' + escapeHtml(x.p.oferta || '') + ' · ' + asData(x.quando) + ' · sem renovação automática</div>';
+    return '<tr><td data-l="Pessoa">' + erPessoa(x.p) + '</td><td data-l="Motivo">' + mq + '</td><td data-l="Grupos"><div class="as-grupos-tags">' + x.grupos.map(function(g){ return '<span class="as-grupo-tag">' + escapeHtml(g) + '</span>'; }).join('') + '</div></td></tr>';
+  }), 'Ninguém para sair agora.');
+  h += '<div class="er-sub-h" id="er-sec-retirados">Retirados nos últimos ' + (d.parametros && d.parametros.removidosDias || 30) + ' dias (' + removidos.length + ')</div>';
+  h += erTabela(['Quando', 'Pessoa', 'Grupos e resultado'], removidos.map(function(x) {
+    return '<tr><td data-l="Quando">' + erQuando(x.em) + '</td><td data-l="Pessoa">' + erPessoa(x) +
+      ((x.motivos || []).length ? '<div class="as-sub">' + escapeHtml(x.motivos.map(function(m){ return AG_ROT[m] || ER_MOTIVO[m] || m; }).join(', ')) + (x.invasor ? ' · entrou sem cadastro' : '') + '</div>' : '') + '</td>' +
+      '<td data-l="Resultado">' + (x.erro ? '<div style="color:var(--accent)">' + escapeHtml(x.erro) + '</div>' : '') + (x.grupos || []).map(function(g) {
+        return '<div class="as-sub">' + escapeHtml(g.nome || g.jid) + ': ' + escapeHtml(g.estado === 'ok' ? 'removido' + (g.por ? ' por ' + g.por : '') : (g.detalhe || g.estado)) + '</div>';
+      }).join('') + '</td></tr>';
+  }), 'Ninguém foi retirado no período.');
+  h += '</div>';
+  // ── Deveria estar e não está
+  h += '<div class="card" id="er-sec-faltando"><div class="er-cab"><h4 class="ap-h">Deveria estar e não está (' + faltando.length + ')</h4>' + csv('faltando') + '</div>';
+  h += '<div class="as-aviso" style="margin:0 0 8px">Tem direito ao grupo e não está nele. Não entra quem comprou no período (está em Entradas) nem quem só falta no Balcão sem a verificação aprovada.</div>';
+  h += erTabela(['Pessoa', 'Direito por', 'Faltam', 'Conversa'], faltando.map(function(p) {
+    var falta = '<div class="as-grupos-tags">' + (p.faltam || []).map(function(g){ return '<span class="as-grupo-tag er-tag-falta">' + escapeHtml(g) + '</span>'; }).join('') + '</div>' +
+      ((p.faltamOpcionais || []).length ? '<div class="as-sub" style="margin-top:4px">opcionais: ' + escapeHtml(p.faltamOpcionais.join(', ')) + '</div>' : '');
+    return '<tr><td data-l="Pessoa">' + erPessoa(p) + '</td><td data-l="Direito por">' + erDireito(p) + '</td><td data-l="Faltam">' + falta + '</td><td data-l="Conversa">' + erConversa(p) + '</td></tr>';
+  }), 'Todo mundo com direito está nos grupos obrigatórios.');
+  h += '<div class="as-sinc" style="margin-top:10px">' + (t.faltandoSoOpcionais || 0) + ' só não estão em grupos opcionais (por estado) · ' + (t.semTelefone || 0) + ' sem telefone no cadastro (não conferidos) · ' +
+    (t.balcaoSemVerificacao || 0) + ' fora do Balcão sem a verificação aprovada</div>';
+  h += '</div>';
+  document.getElementById('er-corpo').innerHTML = h;
+}
+// CSV de uma seção (com a busca aplicada), mesmo formato do CSV de Assinaturas.
+function erCsv(secao) {
+  var v = ER.vis || {};
+  var q = function(x){ x = x === null || x === undefined ? '' : String(x); return '"' + x.replace(/"/g, '""') + '"'; };
+  var gr = function(p, cond){ return (p.grupos || []).filter(cond).map(function(g){ return g.nome; }).join(', '); };
+  var cab, linhas;
+  if (secao === 'entradas') {
+    cab = ['Lista', 'Nome', 'E-mail', 'Telefone', 'Oferta', 'Compra', 'Já está', 'Faltam', 'Opcionais que faltam', 'Balcão sem verificação', 'Conversa'];
+    var lin = function(lista, rot){ return lista.map(function(p){ return [rot, p.nome, p.email, p.telefone, p.oferta, p.inicio ? asData(p.inicio) : '',
+      gr(p, function(g){ return g.esta; }), (p.faltam || []).join(', '), (p.faltamOpcionais || []).join(', '), gr(p, function(g){ return !g.esta && g.balcao; }), erConversaTexto(p).join(' · ')].map(q).join(';'); }); };
+    linhas = lin(v.pend || [], 'Pendente de inclusão').concat(lin(v.entradas || [], 'Comprou no período'));
+  } else if (secao === 'retiradas') {
+    cab = ['Lista', 'Nome', 'E-mail', 'Telefone', 'Motivo', 'Quando', 'Grupos', 'Resultado'];
+    linhas = (v.prestes || []).map(function(x){ return ['Prestes a sair', x.p.nome, x.p.email, x.p.telefone,
+      x.tipo === 'fila' ? 'Na fila do Tico: ' + x.motivo : (x.tipo === 'carencia' ? 'Na carência' : 'Vence sem renovação automática'),
+      x.quando ? asData(x.quando) : '', x.grupos.join(', '), ''].map(q).join(';'); })
+      .concat((v.removidos || []).map(function(x){ return ['Retirado', x.nome, x.email, x.telefone, (x.motivos || []).map(function(m){ return AG_ROT[m] || ER_MOTIVO[m] || m; }).join(', '),
+        erQuando(x.em), (x.grupos || []).map(function(g){ return g.nome || g.jid; }).join(', '),
+        x.erro || (x.grupos || []).map(function(g){ return (g.nome || g.jid) + ': ' + (g.estado === 'ok' ? 'removido' : (g.detalhe || g.estado)); }).join(' · ')].map(q).join(';'); }));
+  } else {
+    cab = ['Nome', 'E-mail', 'Telefone', 'Direito por', 'Até', 'Faltam', 'Opcionais que faltam', 'Conversa'];
+    linhas = (v.faltando || []).map(function(p){ return [p.nome, p.email, p.telefone, p.direitoPor === 'ativo' ? (p.oferta || 'Assinatura') : (ER_DIREITO[p.direitoPor] || ''),
+      p.fim ? asData(p.fim) : '', (p.faltam || []).join(', '), (p.faltamOpcionais || []).join(', '), erConversaTexto(p).join(' · ')].map(q).join(';'); });
+  }
+  var csv = '\ufeff' + cab.map(q).join(';') + '\n' + linhas.join('\n');
+  var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  var el = document.createElement('a');
+  el.href = url; el.download = 'grupos-' + secao + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(el); el.click(); el.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
 }
 
 function asData(iso) {
