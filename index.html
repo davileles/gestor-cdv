@@ -8018,7 +8018,15 @@ function blocoHistoricoTransferencia(o) {
   // reenvios em que o prazo foi extraído em formato/data levemente diferente.
   var prazoAtualIso = prazoOfertaParaIso(o.prazo);
   var hojeIso = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  // Também sai o registro que o proxy apontou como a mesma campanha
+  // (situacaoHistorico: mesmo link, prorrogação...) e, sem essa situação, a
+  // campanha que terminou ontem e voltou com o mesmo bônus e prazo maior
+  // (18/12/2026: Smiles prorrogou e a mensagem contou a própria campanha).
+  var ontemIso = new Date(Date.parse(hojeIso+'T12:00:00Z') - 86400000).toISOString().slice(0,10);
+  var s = o.situacaoHistorico;
   anteriores = anteriores.filter(function(h){
+    if (s && s.tipo === 'reenvio' && s.registro && h.dataInicio === s.registro.dataInicio && (h.prazo || '') === (s.registro.prazo || '')) return false;
+    if (!o.campanhaNova && prazoAtualIso && h.prazo && h.prazo === ontemIso && prazoAtualIso > h.prazo && Number(h.bonusMax) === Number(o.bonusMax)) return false;
     if (prazoAtualIso && h.prazo && h.prazo === prazoAtualIso) return false;
     if (h.prazo && h.prazo >= hojeIso) return false;
     return true;
@@ -8043,14 +8051,18 @@ function blocoHistoricoTransferencia(o) {
       else if (diffPct <= -10) linhas.push('📉 Abaixo do padrão — '+Math.round(Math.abs(diffPct))+'% menor que a média');
       else linhas.push('➡️ Dentro do padrão histórico');
     }
-    var datas = anteriores.map(function(h){ return new Date(h.dataInicio+'T00:00:00'); }).sort(function(a,b){ return a-b; });
-    if (datas.length >= 2) {
+    // Datas-calendário (meia-noite UTC de cada ISO) e hoje em São Paulo: a
+    // conta antiga usava a hora atual e errava 1 dia.
+    var isos = anteriores.map(function(h){ return h.dataInicio; }).filter(Boolean).sort();
+    if (isos.length >= 2) {
+      var msIso = function(iso){ return Date.parse(iso+'T00:00:00Z'); };
       var gaps = [];
-      for (var i=1;i<datas.length;i++) gaps.push((datas[i]-datas[i-1])/86400000);
+      for (var i=1;i<isos.length;i++) gaps.push((msIso(isos[i])-msIso(isos[i-1]))/86400000);
       var mediaGap = Math.round(gaps.reduce(function(s,g){ return s+g; },0)/gaps.length);
-      var ultima = datas[datas.length-1];
-      var diasDesde = Math.round((new Date()-ultima)/86400000);
-      linhas.push('Costuma repetir a cada ~'+mediaGap+' dias — última vez há '+diasDesde+' dias ('+formatarDataBR(ultima.toISOString().slice(0,10))+')');
+      var ultimaIso = isos[isos.length-1];
+      var diasDesde = Math.round((msIso(hojeIso)-msIso(ultimaIso))/86400000);
+      var quando = diasDesde === 0 ? 'hoje' : (diasDesde === 1 ? 'há 1 dia' : 'há '+diasDesde+' dias');
+      linhas.push('Costuma repetir a cada ~'+mediaGap+' dias — última vez '+quando+' ('+formatarDataBR(ultimaIso)+')');
     }
   }
 
