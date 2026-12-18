@@ -1328,6 +1328,45 @@ body[data-tema="light"] #panel-conteudo{--ok:#1f8a5b;--warn:#b26a00}
 #c10-ed .c10-btn{min-height:36px}
 #c10-ed .c10-ed-pe .c10-btn{padding:9px 16px;font-size:14px;min-height:44px}
 @media (max-width:760px){#c10-ed{padding:0}#c10-ed .c10-ed-caixa{border-radius:0;height:100%;border:0}#c10-ed .c10-ed-corpo{grid-template-columns:1fr;gap:12px;padding:10px 12px}#c10-ed .c10-ed-palco{height:46vh;min-height:200px}#c10-ed .c10-ed-pe{padding:10px 12px}}
+/* Editor de artes (stories e slides editáveis: doc.artes) */
+#c10-ae{position:fixed;inset:0;z-index:1002;background:rgba(20,24,34,.82);display:flex;align-items:center;justify-content:center;padding:16px}
+#c10-ae .c10-ae-caixa{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(1180px,100%);height:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#c10-ae .c10-ae-cab{display:flex;align-items:baseline;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+#c10-ae .c10-ae-cab h2{font-size:18px;margin:0}
+#c10-ae .c10-ae-corpo{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;padding:14px 16px;min-height:0}
+#c10-ae .c10-ae-palco{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;border-radius:10px;overflow:hidden;background:repeating-conic-gradient(rgba(127,127,127,.14) 0 25%,transparent 0 50%) 0 0/20px 20px}
+#c10-ae-moldura{position:relative;flex:none;box-shadow:0 2px 14px rgba(0,0,0,.35);overflow:hidden}
+#c10-ae-if{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff}
+#c10-ae .c10-ae-carregando{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--muted)}
+#c10-ae .c10-ae-lado{display:flex;flex-direction:column;gap:12px;font-size:14px;min-width:0;overflow:auto}
+#c10-ae .c10-ae-lado p{margin:0}
+#c10-ae .c10-ae-grupo{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px}
+#c10-ae .c10-ae-grupo>b{font-size:13px}
+#c10-ae .c10-ae-linha{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#c10-ae .c10-ae-lado label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+#c10-ae .c10-ae-lado label.c10-ae-cor{flex-direction:row;align-items:center;gap:8px}
+#c10-ae .c10-ae-lado input[type="color"]{width:44px;height:32px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
+#c10-ae .c10-ae-lado input[type="range"]{width:100%;height:28px;padding:0;margin:0;border:0;border-radius:0;background:none;appearance:auto;-webkit-appearance:auto;accent-color:var(--coral);cursor:pointer}
+#c10-ae .c10-btn{min-height:36px}
+#c10-ae .c10-btn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+#c10-ae .c10-btn:disabled{opacity:.45;cursor:default}
+#c10-ae .c10-ae-msg{font-size:13px;color:var(--muted);min-height:1.5em}
+#c10-ae .c10-ae-msg.c10-erro{color:var(--coral);font-weight:600}
+#c10-ae .c10-ae-pe{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;padding:12px 16px;border-top:1px solid var(--line)}
+#c10-ae .c10-ae-pe .c10-btn{padding:9px 16px;font-size:14px;min-height:44px}
+@media (max-width:760px){
+  #c10-ae{padding:0}
+  #c10-ae .c10-ae-caixa{border-radius:0;border:0}
+  #c10-ae .c10-ae-cab{padding:8px 12px}
+  #c10-ae .c10-ae-cab h2{font-size:16px}
+  #c10-ae .c10-ae-corpo{display:flex;flex-direction:column;gap:8px;padding:8px 10px}
+  #c10-ae .c10-ae-palco{flex:1}
+  #c10-ae .c10-ae-lado{flex:none;max-height:36vh;gap:8px}
+  #c10-ae .c10-ae-dica{display:none}
+  #c10-ae .c10-ae-grupo{padding:8px}
+  #c10-ae .c10-ae-pe{padding:8px 10px;gap:8px}
+  #c10-ae .c10-ae-pe .c10-btn{padding:8px 12px;min-height:44px}
+}
 @media (max-width:560px){#panel-conteudo form.nova{grid-template-columns:1fr}}
 /* Produção do feed */
 #panel-conteudo .capas{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;max-width:860px;margin-bottom:18px}
@@ -1485,6 +1524,45 @@ body[data-tema="light"] #panel-conteudo{--ok:#1f8a5b;--warn:#b26a00}
         </div>
       </div>
       <div class="c10-ed-pe"><button type="button" class="c10-btn" id="c10-ed-cancelar">Cancelar</button><button type="button" class="c10-btn cheio" id="c10-ed-salvar" disabled>Aplicar e salvar</button></div>
+    </div>
+  </div>
+  <div id="c10-ae" hidden role="dialog" aria-modal="true" aria-labelledby="c10-ae-tit">
+    <div class="c10-ae-caixa">
+      <div class="c10-ae-cab"><h2 id="c10-ae-tit">Editar arte</h2><span class="muted" id="c10-ae-rot"></span></div>
+      <div class="c10-ae-corpo">
+        <div class="c10-ae-palco" id="c10-ae-palco"><div id="c10-ae-moldura"><iframe id="c10-ae-if" title="Prévia da arte" sandbox="allow-same-origin"></iframe></div><p class="c10-ae-carregando" id="c10-ae-carregando">Carregando a arte…</p></div>
+        <div class="c10-ae-lado">
+          <p class="muted c10-ae-dica" style="font-size:13px">Toque num texto para reescrever. Toque numa foto ou print para trocar a imagem.</p>
+          <div class="c10-ae-grupo" id="c10-ae-gtexto" hidden>
+            <b>Texto</b>
+            <div class="c10-ae-linha">
+              <button type="button" class="c10-btn" id="c10-ae-destaque" title="Marque um trecho e toque para pôr ou tirar o destaque">Destaque</button>
+              <button type="button" class="c10-btn" id="c10-ae-menor" aria-label="Diminuir a letra">A−</button>
+              <button type="button" class="c10-btn" id="c10-ae-maior" aria-label="Aumentar a letra">A+</button>
+            </div>
+            <div class="c10-ae-linha">
+              <button type="button" class="c10-btn" id="c10-ae-sombra" aria-pressed="false">Sombra no texto</button>
+              <button type="button" class="c10-btn" id="c10-ae-sombra-d" aria-pressed="false">Sombra no destaque</button>
+            </div>
+            <div class="c10-ae-linha">
+              <label class="c10-ae-cor">Cor do texto<input type="color" id="c10-ae-cor"></label>
+              <label class="c10-ae-cor">Cor do destaque<input type="color" id="c10-ae-cor-d"></label>
+            </div>
+            <div><button type="button" class="c10-btn" id="c10-ae-cor-orig">Cores originais</button></div>
+          </div>
+          <div class="c10-ae-grupo" id="c10-ae-gimg" hidden>
+            <b>Imagem</b>
+            <div class="c10-ae-linha"><button type="button" class="c10-btn" id="c10-ae-trocar">Trocar imagem</button><input type="file" id="c10-ae-arq" accept="image/*" hidden></div>
+            <label>Zoom<input type="range" id="c10-ae-zoom" min="100" max="300" step="2" value="100"></label>
+            <label>Posição na horizontal<input type="range" id="c10-ae-px" min="0" max="100" step="1" value="50"></label>
+            <label>Posição na vertical<input type="range" id="c10-ae-py" min="0" max="100" step="1" value="50"></label>
+          </div>
+          <div class="c10-ae-linha"><button type="button" class="c10-btn" id="c10-ae-desf" disabled>Desfazer</button><button type="button" class="c10-btn" id="c10-ae-ref" disabled>Refazer</button></div>
+          <div id="c10-ae-gver" hidden><button type="button" class="c10-btn" id="c10-ae-voltar">Voltar à versão anterior</button><p class="muted" id="c10-ae-ver-info" style="font-size:12px;margin-top:4px"></p></div>
+          <p class="c10-ae-msg" id="c10-ae-msg" role="status"></p>
+        </div>
+      </div>
+      <div class="c10-ae-pe"><button type="button" class="c10-btn" id="c10-ae-cancelar">Cancelar</button><button type="button" class="c10-btn cheio" id="c10-ae-salvar" disabled>Salvar</button></div>
     </div>
   </div>
 </div>
@@ -13168,7 +13246,9 @@ function detalheFeed(box, p, id){
         texto:String(s.texto || ""), acoes:ac, capa:n === 1 ? cxCapa : null, pend:listaPend(p, lug.slide[n], "Pendências deste slide")}));
     });
   } else if (capa && (capaImg || cxCapa || lug.slide[1])){
-    cards.append(cartaoSlide({chave:"capa", titulo:"Capa", img:capaImg, rotImg:"Ver a capa", lst:lstF, capa:cxCapa, pend:listaPend(p, lug.slide[1], "Pendências da capa")}));
+    var acC = null;
+    if (capaImg && aeArteId(p, capaImg)){ acC = h("div",{class:"acoes"}); aeBotao(acC, {col:"feed", id:p.id, n:1, img:capaImg, rot:"Capa"}, p); }
+    cards.append(cartaoSlide({chave:"capa", titulo:"Capa", img:capaImg, rotImg:"Ver a capa", lst:lstF, capa:cxCapa, acoes:acC, pend:listaPend(p, lug.slide[1], "Pendências da capa")}));
   }
   if (cards.childNodes.length) post.append(h("div",null, h("p",{class:"semana",text:sl.length ? "Slides (" + sl.length + ")" : "Capa"}), cards));
   if (p.legenda){ var acL = h("div",{class:"acoes",style:"margin-top:8px"}, botaoCopiar("Copiar legenda", String(p.legenda))); post.append(bloco("Legenda", h("div",null, h("p",{class:"txt"}, comColchetes(String(p.legenda))), acL, listaPend(p, lug.legenda, "Pendências da legenda")))); }
@@ -13365,6 +13445,7 @@ function camposTroca(atual, alvo, novo, antigo){
 /* Botões "Adicionar print" e "Desfazer troca" na linha de ações de um story/slide com imagem. */
 function acoesImagem(ac, alvo, doc){
   var chave = alvo.col + ":" + alvo.id + ":" + alvo.n;
+  aeBotao(ac, alvo, doc);
   ac.append(h("button",{type:"button",class:"c10-btn","data-ed":chave,text:"Adicionar print",onclick:function(){ abreEditor(alvo); }}));
   var ant = objPuro(doc.imgAnterior) ? String(doc.imgAnterior[alvo.n] || doc.imgAnterior[String(alvo.n)] || "") : "";
   if (!ASSET_RE.test(ant) || ant === alvo.img) return;
@@ -13740,6 +13821,433 @@ function edSalvar(){
         edMsg(e && e.code === "mudou" ? "A imagem deste " + (alvo.col === "dias" ? "story" : "slide") + " mudou enquanto você editava. Cancele e abra o editor de novo." : "Não consegui salvar (" + (e && (e.code || e.message) || "erro") + "). Nada foi trocado; tente de novo.", true);
       });
 }
+
+/* ---------- editor de artes (stories e slides com arte editável: doc.artes[img] = arteId) ----------
+   A arte (conteudo/arte/<id>.json no repo de dados) guarda o html e o css com que o gerador fez a
+   imagem. O editor monta a arte num iframe, deixa mexer em texto, destaque, cor, sombra, tamanho e
+   imagem, e ao salvar gera o PNG no navegador (vendor/modern-screenshot.js, carregado só ao salvar),
+   sobe a imagem e a arte nova e troca a imagem no documento por /redes/arte/aplicar. */
+var AE = {aberto: false}, AE_ARTES = new Map(), AE_LIB = null;
+var AE_IMG_MAX = 2160, AE_PASSOS_MAX = 60;
+var aeIf = el("ae-if"), aeMsgEl = el("ae-msg");
+function aeMsg(t, erro){ aeMsgEl.textContent = t || ""; aeMsgEl.classList.toggle("c10-erro", !!erro); }
+function aeArteId(doc, img){ var a = objPuro(doc && doc.artes) ? String(doc.artes[img] || "") : ""; return /^[a-f0-9]{32}$/.test(a) ? a : ""; }
+function aeBotao(ac, alvo, doc){
+  var arte = aeArteId(doc, alvo.img);
+  if (!arte) return;
+  ac.append(h("button",{type:"button",class:"c10-btn","data-ae":alvo.col + ":" + alvo.id + ":" + alvo.img,title:"Editar texto, cores e imagem desta arte",text:"✎ Editar",onclick:function(){ abreArte(alvo, arte); }}));
+}
+function aeCarregaLib(){
+  if (window.modernScreenshot) return Promise.resolve(window.modernScreenshot);
+  if (!AE_LIB) AE_LIB = new Promise(function(ok, falha){
+    var s = document.createElement("script"); s.src = "vendor/modern-screenshot.js";
+    s.onload = function(){ window.modernScreenshot ? ok(window.modernScreenshot) : falha(new Error("biblioteca de imagem não carregou")); };
+    s.onerror = function(){ AE_LIB = null; falha(new Error("não consegui carregar a biblioteca de imagem")); };
+    document.head.appendChild(s);
+  });
+  return AE_LIB;
+}
+function aeBusca(id){
+  if (!AE_ARTES.has(id)){
+    var p = comTentativas(function(){ return pedir("GET", "/redes/arte/" + id); });
+    p.catch(function(){ AE_ARTES.delete(id); });
+    AE_ARTES.set(id, p);
+  }
+  return AE_ARTES.get(id);
+}
+function aeSrcdoc(arte, css){
+  /* Igual ao gerador: story sem doctype (set_content do Playwright), slide com o documento completo. */
+  if (arte.doctype || arte.formato === "slide") return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><style>' + css + '</style></head><body>' + arte.html + '</body></html>';
+  return '<style>' + css + '</style>' + arte.html;
+}
+function aeDoc(){ return aeIf.contentDocument; }
+function aeRaiz(){ var d = aeDoc(); return d && d.body ? d.body.firstElementChild : null; }
+function aeTamanho(){
+  if (!AE.aberto || !AE.arte) return;
+  var palco = el("ae-palco"), b = AE.arte.base, r = palco.getBoundingClientRect();
+  var s = Math.max(0.05, Math.min((r.width - 16) / b.w, (r.height - 16) / b.h));
+  aeIf.style.width = b.w + "px"; aeIf.style.height = b.h + "px"; aeIf.style.transform = "scale(" + s + ")";
+  var m = el("ae-moldura"); m.style.width = Math.round(b.w * s) + "px"; m.style.height = Math.round(b.h * s) + "px";
+}
+/* Histórico: snapshots do html da raiz, com as imagens em data URI trocadas por fichas (memória). */
+var AE_RE_DATA = /data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+/g;
+function aeFicha(html){
+  return html.replace(AE_RE_DATA, function(u){
+    var k = AE.fichas.get(u); if (k == null){ k = AE.dados.length; AE.dados.push(u); AE.fichas.set(u, k); }
+    return "\u0000" + k + "\u0000";
+  });
+}
+function aeDesficha(s){ return s.replace(/\u0000(\d+)\u0000/g, function(_, k){ return AE.dados[+k]; }); }
+function aeLimpo(raiz){
+  var c = raiz.cloneNode(true);
+  [c].concat(Array.prototype.slice.call(c.querySelectorAll("[contenteditable],[data-ae-ed],[data-ae-img-sel],[spellcheck]"))).forEach(function(x){
+    x.removeAttribute("contenteditable"); x.removeAttribute("data-ae-ed"); x.removeAttribute("data-ae-img-sel"); x.removeAttribute("spellcheck");
+  });
+  return c.outerHTML;
+}
+function aeGuarda(){
+  var r = aeRaiz(); if (!r) return;
+  var s = aeFicha(aeLimpo(r));
+  if (AE.passos[AE.i] === s) return;
+  AE.passos = AE.passos.slice(0, AE.i + 1); AE.passos.push(s);
+  if (AE.passos.length > AE_PASSOS_MAX) AE.passos.shift();
+  AE.i = AE.passos.length - 1;
+  aeSincroniza();
+}
+var aeTimerTexto = 0;
+function aeGuardaDepois(){ clearTimeout(aeTimerTexto); aeTimerTexto = setTimeout(aeGuarda, 500); aeSincroniza(true); }
+function aeVolta(d){
+  clearTimeout(aeTimerTexto); aeGuarda();
+  var j = AE.i + d; if (j < 0 || j >= AE.passos.length) return;
+  AE.i = j;
+  var r = aeRaiz(); if (!r) return;
+  r.outerHTML = aeDesficha(AE.passos[j]);
+  AE.texto = null; AE.img = null; aeFerramentas(); aeSincroniza();
+}
+function aeMudou(){ return AE.passos.length > 0 && AE.passos[AE.i] !== AE.passos[0]; }
+function aeSincroniza(digitando){
+  el("ae-desf").disabled = AE.salvando || (AE.i <= 0 && !digitando);
+  el("ae-ref").disabled = AE.salvando || AE.i >= AE.passos.length - 1;
+  el("ae-salvar").disabled = AE.salvando || !AE.pronto || (!aeMudou() && !digitando);
+  el("ae-cancelar").disabled = AE.salvando;
+  el("ae-voltar").disabled = AE.salvando;
+}
+/* Bloco de texto: p, título, item de lista, célula; senão o elemento folha (só filhos em linha). */
+var AE_BLOCO = "p,h1,h2,h3,h4,h5,h6,li,td,th,blockquote,figcaption";
+function aeBlocoDe(alvo, raiz){
+  var w = aeDoc().defaultView;
+  for (var x = alvo; x && x !== raiz && x.nodeType === 1; x = x.parentElement){ if (x.matches(AE_BLOCO)) return x; }
+  for (x = alvo; x && x !== raiz && x.nodeType === 1; x = x.parentElement){
+    if (!(x.textContent || "").trim()) continue;
+    var folha = Array.prototype.every.call(x.children, function(k){ return /^inline/.test(w.getComputedStyle(k).display) || k.tagName === "BR"; });
+    if (folha) return x;
+  }
+  return null;
+}
+function aeTemImagem(x, w){ return x.tagName === "IMG" || /url\(/.test(w.getComputedStyle(x).backgroundImage || ""); }
+function aeImagemEm(d, cx, cy, raiz){
+  var w = d.defaultView, lst = d.elementsFromPoint(cx, cy);
+  for (var i = 0; i < lst.length; i++){ if (raiz.contains(lst[i]) && aeTemImagem(lst[i], w)) return lst[i]; }
+  return null;
+}
+function aeRealceSel(){ var r = AE.arte.realce || {}; return String(r.tag || "b") + (r.classe ? "." + String(r.classe).split(/\s+/).filter(Boolean).join(".") : ""); }
+/* Destaque do bloco: os elementos com fundo (caixa de realce) e as marcas de realce da arte. */
+function aeDestaques(bloco){
+  var w = aeDoc().defaultView, out = [];
+  [bloco].concat(Array.prototype.slice.call(bloco.querySelectorAll("*"))).forEach(function(x){
+    var bg = w.getComputedStyle(x).backgroundColor;
+    var temFundo = bg && bg !== "transparent" && !/rgba\([^)]*,\s*0\)$/.test(bg);
+    if ((x !== bloco && x.matches(aeRealceSel())) || (x !== bloco && temFundo)) out.push(x);
+  });
+  return out;
+}
+function aeHex(cor){
+  var m = String(cor || "").match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/); if (!m) return "#000000";
+  return "#" + [m[1], m[2], m[3]].map(function(v){ return (+v).toString(16).padStart(2, "0"); }).join("");
+}
+function aeFerramentas(){
+  var d = aeDoc(), w = d && d.defaultView;
+  el("ae-gtexto").hidden = !AE.texto; el("ae-gimg").hidden = !AE.img;
+  if (AE.texto && w){
+    var cs = w.getComputedStyle(AE.texto), des = aeDestaques(AE.texto);
+    el("ae-cor").value = aeHex(cs.color);
+    var d0 = des[0] ? w.getComputedStyle(des[0]) : null;
+    el("ae-cor-d").value = d0 ? aeHex(d0.backgroundColor !== "rgba(0, 0, 0, 0)" ? d0.backgroundColor : d0.color) : "#ff585e";
+    el("ae-cor-d").disabled = !des.length; el("ae-sombra-d").disabled = !des.length;
+    el("ae-sombra").setAttribute("aria-pressed", String(cs.textShadow !== "none"));
+    el("ae-sombra-d").setAttribute("aria-pressed", String(!!d0 && d0.boxShadow !== "none"));
+  }
+  if (AE.img){ var v = aeImgVals(AE.img); el("ae-zoom").value = Math.round(v.z * 100); el("ae-px").value = v.x; el("ae-py").value = v.y; }
+}
+function aeSoltaTexto(){
+  var t = AE.texto; if (!t) return;
+  t.removeAttribute("contenteditable"); t.removeAttribute("data-ae-ed"); t.removeAttribute("spellcheck");
+  AE.texto = null;
+}
+function aeSoltaImg(){ if (AE.img) AE.img.removeAttribute("data-ae-img-sel"); AE.img = null; }
+function aeEscolhe(e){
+  var d = aeDoc(), raiz = aeRaiz(); if (!raiz || AE.salvando) return;
+  var bloco = e.target && e.target.nodeType === 1 ? aeBlocoDe(e.target, raiz) : null;
+  if (bloco){
+    if (AE.texto !== bloco){
+      aeSoltaTexto(); aeSoltaImg();
+      AE.texto = bloco; bloco.setAttribute("contenteditable", "true"); bloco.setAttribute("data-ae-ed", ""); bloco.setAttribute("spellcheck", "false");
+      bloco.focus();
+    }
+  } else {
+    var img = aeImagemEm(d, e.clientX, e.clientY, raiz);
+    aeSoltaTexto(); aeSoltaImg();
+    if (img){ AE.img = img; img.setAttribute("data-ae-img-sel", ""); }
+  }
+  aeFerramentas();
+}
+/* Imagem: <img> (zoom e posição por transform) ou fundo (background-size/position, como o cover). */
+function aeImgVals(x){
+  var v = String(x.getAttribute("data-ae-img") || "").split(",").map(Number);
+  return v.length === 3 && v.every(isFinite) ? {z: v[0], x: v[1], y: v[2]} : {z: 1, x: 50, y: 50};
+}
+function aeAplicaImg(x, v, novaUrl){
+  var w = aeDoc().defaultView;
+  x.setAttribute("data-ae-img", [v.z, v.x, v.y].join(","));
+  if (x.tagName === "IMG"){
+    if (novaUrl) x.src = novaUrl;
+    x.style.setProperty("transform-origin", v.x + "% " + v.y + "%", "important");
+    x.style.setProperty("transform", "scale(" + v.z + ")", "important");
+    return Promise.resolve();
+  }
+  if (novaUrl) x.style.setProperty("background-image", 'url("' + novaUrl + '")', "important");
+  var m = /url\(["']?(.*?)["']?\)/.exec(w.getComputedStyle(x).backgroundImage || ""); if (!m) return Promise.resolve();
+  return new Promise(function(ok){ var im = new Image(); im.onload = function(){ ok(im); }; im.onerror = function(){ ok(null); }; im.src = m[1]; }).then(function(im){
+    if (!im) return;
+    var bw = x.clientWidth, bh = x.clientHeight, k = Math.max(bw / im.naturalWidth, bh / im.naturalHeight) * v.z;
+    x.style.setProperty("background-size", Math.ceil(im.naturalWidth * k) + "px " + Math.ceil(im.naturalHeight * k) + "px", "important");
+    x.style.setProperty("background-position", v.x + "% " + v.y + "%", "important");
+  });
+}
+function aeImgDosControles(){
+  if (!AE.img) return;
+  aeAplicaImg(AE.img, {z: +el("ae-zoom").value / 100, x: +el("ae-px").value, y: +el("ae-py").value}).then(aeGuardaDepois);
+}
+["ae-zoom","ae-px","ae-py"].forEach(function(k){ el(k).addEventListener("input", aeImgDosControles); });
+el("ae-trocar").addEventListener("click", function(){ el("ae-arq").click(); });
+el("ae-arq").addEventListener("change", function(){
+  var f = el("ae-arq").files[0], alvoImg = AE.img; el("ae-arq").value = "";
+  if (!f || !alvoImg) return;
+  aeMsg("Preparando a imagem…");
+  aeReduz(f).then(function(url){
+    if (!AE.aberto) return;
+    /* print em cartão: o corte do gerador (topo negativo) era do print antigo */
+    var pai = alvoImg.parentElement; if (alvoImg.tagName === "IMG" && pai && pai.style && pai.style.top) pai.style.top = "0px";
+    return aeAplicaImg(alvoImg, {z: 1, x: 50, y: 50}, url).then(function(){
+      return alvoImg.tagName === "IMG" && alvoImg.decode ? alvoImg.decode().catch(function(){}) : null;
+    }).then(function(){
+      /* cartão com altura fixa pelo print antigo (flex: 0 1 Npx): passa a ter a altura do print novo */
+      var avo = pai && pai.parentElement;
+      if (alvoImg.tagName === "IMG" && avo && /px/.test(avo.style.flex || "")) avo.style.flex = "0 1 " + Math.round(alvoImg.offsetHeight) + "px";
+      aeFerramentas(); aeGuarda(); aeMsg("");
+    });
+  }).catch(function(){ aeMsg("Não consegui ler essa imagem. Tente um PNG ou JPG.", true); });
+});
+/* Lê a imagem escolhida e reduz para no máximo 2160 px no lado maior (PNG continua PNG; o resto vira JPEG). */
+function aeReduz(f){
+  return new Promise(function(ok, falha){
+    var fr = new FileReader(); fr.onerror = function(){ falha(new Error("leitura")); };
+    fr.onload = function(){
+      var im = new Image(); im.onerror = function(){ falha(new Error("imagem")); };
+      im.onload = function(){
+        var k = Math.min(1, AE_IMG_MAX / Math.max(im.naturalWidth, im.naturalHeight));
+        if (k === 1 && /^image\/(png|jpeg)$/.test(f.type)) return ok(String(fr.result));
+        var cv = document.createElement("canvas"); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
+        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+        ok(f.type === "image/png" ? cv.toDataURL("image/png") : cv.toDataURL("image/jpeg", 0.9));
+      };
+      im.src = String(fr.result);
+    };
+    fr.readAsDataURL(f);
+  });
+}
+/* Texto: destaque, cor, sombra e tamanho. As cores do gerador usam !important: o editor também. */
+function aeRange(){
+  var d = aeDoc(), s = d.getSelection(); if (!s || !s.rangeCount || !AE.texto) return null;
+  var r = s.getRangeAt(0); return AE.texto.contains(r.commonAncestorContainer) ? r : null;
+}
+function aeDesembrulha(x){ var p = x.parentNode; while (x.firstChild) p.insertBefore(x.firstChild, x); p.removeChild(x); p.normalize(); }
+function aeDestaque(){
+  var t = AE.texto; if (!t) return;
+  var r = aeRange(), sel = aeRealceSel(), a = r ? r.commonAncestorContainer : null;
+  var marca = a && (a.nodeType === 1 ? a : a.parentElement).closest(sel);
+  if (marca && t.contains(marca) && marca !== t){ aeDesembrulha(marca); aeGuarda(); aeFerramentas(); return; }
+  if (!r || r.collapsed){ aeMsg("Marque o trecho que vai ficar em destaque (ou toque dentro de um destaque para tirar)."); return; }
+  var d = aeDoc(), re = AE.arte.realce || {}, novo = d.createElement(String(re.tag || "b"));
+  if (re.classe) novo.className = String(re.classe);
+  novo.appendChild(r.extractContents());
+  Array.prototype.slice.call(novo.querySelectorAll(sel)).forEach(aeDesembrulha);
+  r.insertNode(novo);
+  d.getSelection().removeAllRanges();
+  aeMsg(""); aeGuarda(); aeFerramentas();
+}
+function aeCor(){ if (!AE.texto) return; AE.texto.style.setProperty("color", el("ae-cor").value, "important"); aeGuardaDepois(); }
+function aeCorD(){
+  if (!AE.texto) return; var w = aeDoc().defaultView, v = el("ae-cor-d").value;
+  aeDestaques(AE.texto).forEach(function(x){
+    var bg = w.getComputedStyle(x).backgroundColor;
+    if (bg && bg !== "transparent" && !/rgba\([^)]*,\s*0\)$/.test(bg)) x.style.setProperty("background-color", v, "important");
+    else x.style.setProperty("color", v, "important");
+  });
+  aeGuardaDepois();
+}
+function aeCorOrig(){
+  if (!AE.texto) return;
+  [AE.texto].concat(aeDestaques(AE.texto)).forEach(function(x){ x.style.removeProperty("color"); x.style.removeProperty("background-color"); if (!x.getAttribute("style")) x.removeAttribute("style"); });
+  aeGuarda(); aeFerramentas();
+}
+function aeSombra(){
+  if (!AE.texto) return; var w = aeDoc().defaultView, tem = w.getComputedStyle(AE.texto).textShadow !== "none";
+  AE.texto.style.setProperty("text-shadow", tem ? "none" : "0 2px 14px rgba(0,0,0,.55)", "important");
+  aeGuarda(); aeFerramentas();
+}
+function aeSombraD(){
+  if (!AE.texto) return; var w = aeDoc().defaultView, des = aeDestaques(AE.texto); if (!des.length) return;
+  var tem = w.getComputedStyle(des[0]).boxShadow !== "none";
+  des.forEach(function(x){ x.style.setProperty("box-shadow", tem ? "none" : "0 6px 18px rgba(0,0,0,.35)", "important"); });
+  aeGuarda(); aeFerramentas();
+}
+function aeTam(f){
+  var t = AE.texto; if (!t) return; var cs = aeDoc().defaultView.getComputedStyle(t);
+  var fs = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight);
+  t.style.setProperty("font-size", Math.max(8, Math.round(fs * f * 10) / 10) + "px", "important");
+  if (isFinite(lh)) t.style.setProperty("line-height", Math.round(lh * f * 10) / 10 + "px", "important");
+  aeGuarda();
+}
+/* Os botões não tiram o foco (e a seleção) do texto da arte. */
+["ae-destaque","ae-menor","ae-maior","ae-sombra","ae-sombra-d","ae-cor-orig","ae-desf","ae-ref"].forEach(function(k){ el(k).addEventListener("mousedown", function(e){ e.preventDefault(); }); });
+el("ae-destaque").addEventListener("click", aeDestaque);
+el("ae-menor").addEventListener("click", function(){ aeTam(1 / 1.08); });
+el("ae-maior").addEventListener("click", function(){ aeTam(1.08); });
+el("ae-sombra").addEventListener("click", aeSombra);
+el("ae-sombra-d").addEventListener("click", aeSombraD);
+el("ae-cor").addEventListener("input", aeCor);
+el("ae-cor-d").addEventListener("input", aeCorD);
+el("ae-cor-orig").addEventListener("click", aeCorOrig);
+el("ae-desf").addEventListener("click", function(){ aeVolta(-1); });
+el("ae-ref").addEventListener("click", function(){ aeVolta(1); });
+function aeLiga(d){
+  var st = d.createElement("style"); st.id = "c10-ae-estilo";
+  st.textContent = "[data-ae-ed]{outline:4px dashed #126eff!important;outline-offset:8px;cursor:text}[data-ae-img-sel]{outline:6px solid #126eff!important;outline-offset:-6px}body{cursor:pointer}";
+  d.head.appendChild(st);
+  d.addEventListener("click", aeEscolhe);
+  d.addEventListener("input", aeGuardaDepois);
+  d.addEventListener("keydown", function(e){
+    var k = e.key.toLowerCase();
+    if (e.key === "Enter"){ e.preventDefault(); d.execCommand("insertLineBreak"); return; }
+    if ((e.ctrlKey || e.metaKey) && (k === "z" || k === "y")){ e.preventDefault(); aeVolta(k === "y" || e.shiftKey ? 1 : -1); return; }
+    if (e.key === "Escape"){ e.preventDefault(); fechaArte(); }
+  });
+  d.addEventListener("paste", function(e){ e.preventDefault(); var t = (e.clipboardData || window.clipboardData).getData("text/plain"); d.execCommand("insertText", false, t); });
+  d.addEventListener("drop", function(e){ e.preventDefault(); });
+}
+function abreArte(alvo, arteId){
+  if (AE.aberto) return;
+  AE = {aberto: true, alvo: alvo, arteId: arteId, arte: null, css: "", passos: [], i: 0, fichas: new Map(), dados: [], texto: null, img: null, pronto: false, salvando: false, volta: document.activeElement};
+  var meu = AE;
+  el("ae-tit").textContent = alvo.col === "dias" ? "Editar story" : "Editar slide";
+  el("ae-rot").textContent = alvo.rot || "";
+  el("ae-gtexto").hidden = true; el("ae-gimg").hidden = true;
+  el("ae-carregando").hidden = false; el("ae-carregando").textContent = "Carregando a arte…";
+  aeIf.style.visibility = "hidden"; aeIf.removeAttribute("srcdoc");
+  aeMsg(""); aeVersoes(); aeSincroniza();
+  el("ae").hidden = false; document.body.style.overflow = "hidden"; el("ae-cancelar").focus();
+  aeBusca(arteId).then(function(j){
+    if (AE !== meu) return;
+    AE.arte = j.arte; AE.css = j.css;
+    aeTamanho();
+    return new Promise(function(ok){
+      aeIf.onload = function(){ aeIf.onload = null; ok(); };
+      aeIf.srcdoc = aeSrcdoc(j.arte, j.css);
+    }).then(function(){
+      var d = aeDoc();
+      return (d.fonts ? d.fonts.ready : Promise.resolve()).then(function(){
+        return Promise.all(Array.prototype.map.call(d.images, function(i){ return i.decode ? i.decode().catch(function(){}) : null; }));
+      });
+    }).then(function(){
+      if (AE !== meu) return;
+      aeLiga(aeDoc());
+      AE.passos = [aeFicha(aeLimpo(aeRaiz()))]; AE.i = 0; AE.pronto = true;
+      el("ae-carregando").hidden = true; aeIf.style.visibility = ""; aeTamanho(); aeSincroniza();
+    });
+  }).catch(function(e){
+    if (AE !== meu) return;
+    el("ae-carregando").textContent = "Não consegui abrir a arte (" + (e && (e.code || e.message) || "erro") + ").";
+  });
+}
+function fechaArte(forcar){
+  if (!AE.aberto || (AE.salvando && !forcar)) return;
+  clearTimeout(aeTimerTexto);
+  if (!forcar && AE.pronto){ aeGuarda(); if (aeMudou() && !window.confirm("Descartar as alterações desta arte?")) return; }
+  var v = AE.volta;
+  AE = {aberto: false};
+  el("ae").hidden = true; document.body.style.overflow = ""; aeIf.removeAttribute("srcdoc"); aeIf.onload = null;
+  if (v && document.contains(v) && v.focus) v.focus({preventScroll: true});
+}
+el("ae-cancelar").addEventListener("click", function(){ fechaArte(); });
+document.addEventListener("keydown", function(e){
+  if (!AE.aberto) return;
+  if (e.key === "Escape"){ e.preventDefault(); fechaArte(); }
+  else prendeFoco(el("ae"), e);
+});
+window.addEventListener("resize", aeTamanho);
+/* Versões: a imagem atual veio de uma edição? Então dá para voltar à anterior. */
+function aeVersaoAtual(){
+  var doc = docAtual(AE.alvo.col, AE.alvo.id), vs = doc && Array.isArray(doc.versoes) ? doc.versoes : [];
+  for (var i = vs.length - 1; i >= 0; i--){ var v = vs[i]; if (v && v.para === AE.alvo.img && ASSET_RE.test(String(v.de || "")) && /^[a-f0-9]{32}$/.test(String(v.arteDe || ""))) return v; }
+  return null;
+}
+function aeVersoes(){
+  var v = aeVersaoAtual();
+  el("ae-gver").hidden = !v;
+  var m = v && /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(String(v.em || ""));
+  if (v) el("ae-ver-info").textContent = m ? "Esta versão é de " + m[3] + "/" + m[2] + "/" + m[1] + " às " + m[4] + "." : "";
+}
+function aeAplica(de, para, arteId){
+  var alvo = AE.alvo;
+  return comTentativas(function(){ return pedir("POST", "/redes/arte/aplicar", {col: alvo.col, id: alvo.id, de: de, para: para, arte: arteId}); }).then(function(j){
+    var data = j && objPuro(j.data) ? j.data : null;
+    if (data){
+      var st = colEstado(alvo.col), dd = st.docs.filter(function(x){ return String(x.id) === String(alvo.id); })[0];
+      if (dd) dd.data = data;
+      var lista = alvo.col === "dias" ? dias : feed, item = lista.filter(function(x){ return x.id === String(alvo.id); })[0];
+      if (item){ Object.keys(item).forEach(function(k){ if (k !== "id") delete item[k]; }); Object.assign(item, data); item.id = String(alvo.id); }
+    }
+    renderDetalhe(true); recarregarLogo(alvo.col);
+    return j;
+  });
+}
+el("ae-voltar").addEventListener("click", function(){
+  var v = aeVersaoAtual(); if (!v || AE.salvando) return;
+  if (!window.confirm("Voltar à versão anterior desta arte? A versão atual fica guardada no histórico.")) return;
+  var meu = AE; AE.salvando = true; aeSincroniza(); aeMsg("Voltando à versão anterior…");
+  aeAplica(AE.alvo.img, String(v.de), String(v.arteDe)).then(function(){ if (AE === meu){ AE.salvando = false; fechaArte(true); } },
+    function(e){ if (AE !== meu) return; AE.salvando = false; aeSincroniza(); aeMsg("Não consegui voltar (" + (e && (e.code || e.message) || "erro") + "). Nada foi trocado.", true); });
+});
+function aeSalvar(){
+  if (!AE.aberto || !AE.pronto || AE.salvando) return;
+  clearTimeout(aeTimerTexto); aeGuarda();
+  if (!aeMudou()){ aeMsg("Nada mudou nesta arte."); return; }
+  var meu = AE, alvo = AE.alvo, raiz = aeRaiz(), d = aeDoc(), arte = AE.arte, novo = null, blob = null;
+  if (!docAtual(alvo.col, alvo.id)){ aeMsg("Não achei o documento deste dia. Feche e atualize a página.", true); return; }
+  aeSoltaTexto(); aeSoltaImg(); aeFerramentas();
+  AE.salvando = true; aeSincroniza(); aeMsg("Gerando a imagem…");
+  var html = aeLimpo(raiz), estilo = d.getElementById("c10-ae-estilo");
+  aeCarregaLib().then(function(ms){
+    if (estilo) estilo.disabled = true;
+    return (d.fonts ? d.fonts.ready : Promise.resolve()).then(function(){
+      return ms.domToBlob(raiz, {width: arte.base.w, height: arte.base.h, scale: arte.px.w / arte.base.w, type: "image/png"});
+    });
+  }).then(function(b){
+    if (estilo) estilo.disabled = false;
+    if (!b || !b.size) throw new Error("a imagem saiu vazia");
+    blob = b; aeMsg("Enviando a imagem nova…");
+    return sobeImagem(b);
+  }).then(function(id){
+    novo = id; IMG_BLOB.set(id, Promise.resolve(blob));
+    if (novo === alvo.img) throw new Error("a imagem nova saiu igual à atual");
+    aeMsg("Guardando a arte editável…");
+    var nova = Object.assign({}, arte, {html: html});
+    return comTentativas(function(){ return pedir("POST", "/redes/arte", {arte: nova}); });
+  }).then(function(j){
+    var arteId = String(j && j.id || ""); if (!/^[a-f0-9]{32}$/.test(arteId)) throw new Error("o servidor não devolveu o id da arte");
+    AE_ARTES.set(arteId, Promise.resolve({arte: Object.assign({}, arte, {html: html, css: j.cssId || arte.css}), css: AE.css}));
+    aeMsg("Trocando a imagem no " + (alvo.col === "dias" ? "dia" : "post") + "…");
+    return aeAplica(alvo.img, novo, arteId);
+  }).then(function(){ if (AE === meu){ AE.salvando = false; fechaArte(true); } },
+    function(e){
+      if (estilo) estilo.disabled = false;
+      if (AE !== meu) return;
+      AE.salvando = false; aeSincroniza();
+      aeMsg((e && e.status === 409 ? "A imagem mudou enquanto você editava. Cancele e abra de novo." : "Não consegui salvar (" + (e && (e.code || e.message) || "erro") + "). A imagem do " + (alvo.col === "dias" ? "story" : "slide") + " não foi trocada."), true);
+    });
+}
+el("ae-salvar").addEventListener("click", aeSalvar);
 
 /* ---------- banco de ideias ---------- */
 var flF = el("fl-frente"), flS = el("fl-status"), flFm = el("fl-formato");
