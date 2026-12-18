@@ -1337,6 +1337,8 @@ body[data-tema="light"] #panel-conteudo{--ok:#1f8a5b;--warn:#b26a00}
 #c10-ae .c10-ae-palco{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;border-radius:10px;overflow:hidden;background:repeating-conic-gradient(rgba(127,127,127,.14) 0 25%,transparent 0 50%) 0 0/20px 20px}
 #c10-ae-moldura{position:relative;flex:none;box-shadow:0 2px 14px rgba(0,0,0,.35);overflow:hidden}
 #c10-ae-if{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff}
+#c10-ae-alca{position:absolute;z-index:3;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:#126eff;color:#fff;font-size:20px;line-height:36px;text-align:center;cursor:grab;touch-action:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#c10-ae-alca[hidden]{display:none}
 #c10-ae .c10-ae-carregando{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--muted)}
 #c10-ae .c10-ae-lado{display:flex;flex-direction:column;gap:12px;font-size:14px;min-width:0;overflow:auto}
 #c10-ae .c10-ae-lado p{margin:0}
@@ -1530,9 +1532,10 @@ body[data-tema="light"] #panel-conteudo{--ok:#1f8a5b;--warn:#b26a00}
     <div class="c10-ae-caixa">
       <div class="c10-ae-cab"><h2 id="c10-ae-tit">Editar arte</h2><span class="muted" id="c10-ae-rot"></span></div>
       <div class="c10-ae-corpo">
-        <div class="c10-ae-palco" id="c10-ae-palco"><div id="c10-ae-moldura"><iframe id="c10-ae-if" title="Prévia da arte" sandbox="allow-same-origin"></iframe></div><p class="c10-ae-carregando" id="c10-ae-carregando">Carregando a arte…</p></div>
+        <div class="c10-ae-palco" id="c10-ae-palco"><div id="c10-ae-moldura"><iframe id="c10-ae-if" title="Prévia da arte" sandbox="allow-same-origin"></iframe></div><p class="c10-ae-carregando" id="c10-ae-carregando">Carregando a arte…</p><button type="button" id="c10-ae-alca" hidden aria-label="Arrastar o texto" title="Arraste para mudar o texto de lugar">⠿</button></div>
         <div class="c10-ae-lado">
           <p class="muted c10-ae-dica" style="font-size:13px">Toque num texto para reescrever. Toque numa foto ou print para trocar a imagem.</p>
+          <div class="c10-ae-linha"><button type="button" class="c10-btn" id="c10-ae-novo" title="Pôr uma caixa de texto nova no centro da arte" disabled>+ Texto</button></div>
           <div class="c10-ae-grupo" id="c10-ae-gtexto" hidden>
             <b>Texto</b>
             <div class="c10-ae-linha">
@@ -1548,7 +1551,7 @@ body[data-tema="light"] #panel-conteudo{--ok:#1f8a5b;--warn:#b26a00}
               <label class="c10-ae-cor">Cor do texto<input type="color" id="c10-ae-cor"></label>
               <label class="c10-ae-cor">Cor do destaque<input type="color" id="c10-ae-cor-d"></label>
             </div>
-            <div><button type="button" class="c10-btn" id="c10-ae-cor-orig">Cores originais</button></div>
+            <div class="c10-ae-linha"><button type="button" class="c10-btn" id="c10-ae-cor-orig">Cores originais</button><button type="button" class="c10-btn" id="c10-ae-apagar" hidden>Apagar texto</button></div>
           </div>
           <div class="c10-ae-grupo" id="c10-ae-gimg" hidden>
             <b>Imagem</b>
@@ -13829,7 +13832,7 @@ function edSalvar(){
    sobe a imagem e a arte nova e troca a imagem no documento por /redes/arte/aplicar. */
 var AE = {aberto: false}, AE_ARTES = new Map(), AE_LIB = null;
 var AE_IMG_MAX = 2160, AE_PASSOS_MAX = 60;
-var aeIf = el("ae-if"), aeMsgEl = el("ae-msg");
+var aeIf = el("ae-if"), aeMsgEl = el("ae-msg"), aeAlca = el("ae-alca");
 function aeMsg(t, erro){ aeMsgEl.textContent = t || ""; aeMsgEl.classList.toggle("c10-erro", !!erro); }
 function aeArteId(doc, img){ var a = objPuro(doc && doc.artes) ? String(doc.artes[img] || "") : ""; return /^[a-f0-9]{32}$/.test(a) ? a : ""; }
 function aeBotao(ac, alvo, doc){
@@ -13868,6 +13871,7 @@ function aeTamanho(){
   var s = Math.max(0.05, Math.min((r.width - 16) / b.w, (r.height - 16) / b.h));
   aeIf.style.width = b.w + "px"; aeIf.style.height = b.h + "px"; aeIf.style.transform = "scale(" + s + ")";
   var m = el("ae-moldura"); m.style.width = Math.round(b.w * s) + "px"; m.style.height = Math.round(b.h * s) + "px";
+  aePoeAlca();
 }
 /* Histórico: snapshots do html da raiz, com as imagens em data URI trocadas por fichas (memória). */
 var AE_RE_DATA = /data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+/g;
@@ -13911,11 +13915,13 @@ function aeSincroniza(digitando){
   el("ae-salvar").disabled = AE.salvando || !AE.pronto || (!aeMudou() && !digitando);
   el("ae-cancelar").disabled = AE.salvando;
   el("ae-voltar").disabled = AE.salvando;
+  el("ae-novo").disabled = AE.salvando || !AE.pronto;
 }
 /* Bloco de texto: p, título, item de lista, célula; senão o elemento folha (só filhos em linha). */
 var AE_BLOCO = "p,h1,h2,h3,h4,h5,h6,li,td,th,blockquote,figcaption";
 function aeBlocoDe(alvo, raiz){
-  var w = aeDoc().defaultView;
+  var w = aeDoc().defaultView, novo = alvo.closest ? alvo.closest("[data-ae-novo]") : null;
+  if (novo && raiz.contains(novo)) return novo;
   for (var x = alvo; x && x !== raiz && x.nodeType === 1; x = x.parentElement){ if (x.matches(AE_BLOCO)) return x; }
   for (x = alvo; x && x !== raiz && x.nodeType === 1; x = x.parentElement){
     if (!(x.textContent || "").trim()) continue;
@@ -13958,6 +13964,8 @@ function aeFerramentas(){
     el("ae-sombra-d").setAttribute("aria-pressed", String(!!d0 && d0.boxShadow !== "none"));
   }
   if (AE.img){ var v = aeImgVals(AE.img); el("ae-zoom").value = Math.round(v.z * 100); el("ae-px").value = v.x; el("ae-py").value = v.y; }
+  el("ae-apagar").hidden = !(AE.texto && AE.texto.hasAttribute("data-ae-novo"));
+  aePoeAlca();
 }
 function aeSoltaTexto(){
   var t = AE.texto; if (!t) return;
@@ -14063,6 +14071,7 @@ function aeDestaque(){
   novo.appendChild(r.extractContents());
   Array.prototype.slice.call(novo.querySelectorAll(sel)).forEach(aeDesembrulha);
   r.insertNode(novo);
+  if (t.hasAttribute("data-ae-novo")){ var rr = aeRealceRef(aeRaiz()); if (rr) aeCopiaEstilo(novo, rr, AE_EST_REALCE); }
   d.getSelection().removeAllRanges();
   aeMsg(""); aeGuarda(); aeFerramentas();
 }
@@ -14078,7 +14087,13 @@ function aeCorD(){
 }
 function aeCorOrig(){
   if (!AE.texto) return;
-  [AE.texto].concat(aeDestaques(AE.texto)).forEach(function(x){ x.style.removeProperty("color"); x.style.removeProperty("background-color"); if (!x.getAttribute("style")) x.removeAttribute("style"); });
+  var t = AE.texto, des = aeDestaques(t);
+  [t].concat(des).forEach(function(x){ x.style.removeProperty("color"); x.style.removeProperty("background-color"); if (!x.getAttribute("style")) x.removeAttribute("style"); });
+  if (t.hasAttribute("data-ae-novo")){
+    var raiz = aeRaiz(), rr = aeRealceRef(raiz);
+    aeCopiaEstilo(t, aeBlocoPrincipal(raiz) || raiz, ["color"]);
+    if (rr) des.forEach(function(x){ aeCopiaEstilo(x, rr, ["color","background-color"]); });
+  }
   aeGuarda(); aeFerramentas();
 }
 function aeSombra(){
@@ -14099,8 +14114,83 @@ function aeTam(f){
   if (isFinite(lh)) t.style.setProperty("line-height", Math.round(lh * f * 10) / 10 + "px", "important");
   aeGuarda();
 }
+/* Texto novo: caixa absoluta na raiz da arte (data-ae-novo), com a letra do bloco de texto principal.
+   Muda de lugar pela alça ⠿, que fica fora da arte (no palco) e não entra no html salvo. */
+function aeBlocoPrincipal(raiz){
+  var melhor = null, n = 0;
+  Array.prototype.forEach.call(raiz.querySelectorAll(AE_BLOCO), function(x){
+    if (x.closest("[data-ae-novo]")) return; var k = (x.textContent || "").trim().length; if (k > n){ n = k; melhor = x; }
+  });
+  if (melhor) return melhor;
+  var tw = aeDoc().createTreeWalker(raiz, 4), t;
+  while ((t = tw.nextNode())){
+    if (!t.data.trim() || !t.parentElement || t.parentElement.closest("[data-ae-novo]")) continue;
+    var b = aeBlocoDe(t.parentElement, raiz), k = b ? (b.textContent || "").trim().length : 0;
+    if (k > n){ n = k; melhor = b; }
+  }
+  return melhor;
+}
+/* A caixa nova fica fora dos seletores da arte (ex.: .t p b): a letra e o realce vêm copiados do estilo calculado. */
+var AE_EST_NOVO = ["font-family","font-weight","font-style","font-size","line-height","letter-spacing","text-transform","color"];
+var AE_EST_REALCE = ["color","background-color","padding-top","padding-right","padding-bottom","padding-left","margin-left","margin-right","border-radius","font-weight","font-style","text-decoration-line","box-shadow","box-decoration-break","-webkit-box-decoration-break"];
+function aeCopiaEstilo(x, ref, props){ var cs = aeDoc().defaultView.getComputedStyle(ref); props.forEach(function(k){ var v = cs.getPropertyValue(k); if (v) x.style.setProperty(k, v); }); }
+function aeRealceRef(raiz){
+  var lst = raiz.querySelectorAll(aeRealceSel());
+  for (var i = 0; i < lst.length; i++){ if (!lst[i].closest("[data-ae-novo]")) return lst[i]; }
+  return null;
+}
+function aeNovoTexto(){
+  var raiz = aeRaiz(); if (!raiz || !AE.aberto || !AE.pronto || AE.salvando) return;
+  clearTimeout(aeTimerTexto); aeGuarda();
+  var d = aeDoc(), w = d.defaultView, b = AE.arte.base;
+  if (w.getComputedStyle(raiz).position === "static") raiz.style.position = "relative";
+  var cx = d.createElement("div"), s = cx.style;
+  cx.setAttribute("data-ae-novo", "1"); cx.textContent = "Novo texto";
+  s.position = "absolute"; s.zIndex = "50"; s.margin = "0"; s.padding = "0"; s.boxSizing = "border-box";
+  s.width = "max-content"; s.maxWidth = "85%"; s.textAlign = "center"; s.overflowWrap = "break-word";
+  aeCopiaEstilo(cx, aeBlocoPrincipal(raiz) || raiz, AE_EST_NOVO);
+  raiz.appendChild(cx);
+  var rw = Math.min(raiz.clientWidth || b.w, b.w), rh = Math.min(raiz.clientHeight || b.h, b.h);
+  s.left = Math.max(0, Math.round((rw - cx.offsetWidth) / 2)) + "px"; s.top = Math.max(0, Math.round((rh - cx.offsetHeight) / 2)) + "px";
+  aeSoltaTexto(); aeSoltaImg();
+  AE.texto = cx; cx.setAttribute("contenteditable", "true"); cx.setAttribute("data-ae-ed", ""); cx.setAttribute("spellcheck", "false");
+  cx.focus();
+  var r = d.createRange(); r.selectNodeContents(cx); var sel = d.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  aeMsg(""); aeGuarda(); aeFerramentas();
+}
+function aeApagaTexto(){
+  var t = AE.texto; if (!t || !t.hasAttribute("data-ae-novo") || AE.salvando) return;
+  AE.texto = null; if (t.parentNode) t.parentNode.removeChild(t);
+  aeGuarda(); aeFerramentas();
+}
+function aePoeAlca(){
+  var t = AE.aberto && !AE.salvando && AE.texto && AE.texto.hasAttribute("data-ae-novo") && AE.texto.isConnected ? AE.texto : null;
+  aeAlca.hidden = !t; if (!t) return;
+  var pr = el("ae-palco").getBoundingClientRect(), ir = aeIf.getBoundingClientRect(), k = ir.width / AE.arte.base.w, br = t.getBoundingClientRect();
+  var x = ir.left - pr.left + br.left * k - 42, y = ir.top - pr.top + br.top * k;
+  aeAlca.style.left = Math.max(2, Math.min(pr.width - 38, x)) + "px"; aeAlca.style.top = Math.max(2, Math.min(pr.height - 38, y)) + "px";
+}
+var aeArr = null;
+aeAlca.addEventListener("pointerdown", function(e){
+  var t = AE.texto; if (!AE.aberto || AE.salvando || !t || !t.hasAttribute("data-ae-novo")) return;
+  e.preventDefault(); try { aeAlca.setPointerCapture(e.pointerId); } catch (_){}
+  aeArr = {id: e.pointerId, x: e.clientX, y: e.clientY, l: parseFloat(t.style.left) || t.offsetLeft, t: parseFloat(t.style.top) || t.offsetTop, k: aeIf.getBoundingClientRect().width / AE.arte.base.w, el: t, moveu: false};
+});
+aeAlca.addEventListener("pointermove", function(e){
+  if (!aeArr || e.pointerId !== aeArr.id || !AE.aberto) return;
+  var t = aeArr.el, raiz = t.parentElement, b = AE.arte.base; if (!raiz) return;
+  var l = aeArr.l + (e.clientX - aeArr.x) / aeArr.k, tp = aeArr.t + (e.clientY - aeArr.y) / aeArr.k;
+  l = Math.max(0, Math.min(Math.min(raiz.clientWidth || b.w, b.w) - t.offsetWidth, l));
+  tp = Math.max(0, Math.min(Math.min(raiz.clientHeight || b.h, b.h) - t.offsetHeight, tp));
+  t.style.left = Math.round(l) + "px"; t.style.top = Math.round(tp) + "px"; aeArr.moveu = true; aePoeAlca();
+});
+function aeSoltaAlca(e){ if (!aeArr || e.pointerId !== aeArr.id) return; var m = aeArr.moveu; aeArr = null; if (m && AE.aberto) aeGuarda(); }
+aeAlca.addEventListener("pointerup", aeSoltaAlca);
+aeAlca.addEventListener("pointercancel", aeSoltaAlca);
 /* Os botões não tiram o foco (e a seleção) do texto da arte. */
-["ae-destaque","ae-menor","ae-maior","ae-sombra","ae-sombra-d","ae-cor-orig","ae-desf","ae-ref"].forEach(function(k){ el(k).addEventListener("mousedown", function(e){ e.preventDefault(); }); });
+["ae-destaque","ae-menor","ae-maior","ae-sombra","ae-sombra-d","ae-cor-orig","ae-desf","ae-ref","ae-novo","ae-apagar","ae-alca"].forEach(function(k){ el(k).addEventListener("mousedown", function(e){ e.preventDefault(); }); });
+el("ae-novo").addEventListener("click", aeNovoTexto);
+el("ae-apagar").addEventListener("click", aeApagaTexto);
 el("ae-destaque").addEventListener("click", aeDestaque);
 el("ae-menor").addEventListener("click", function(){ aeTam(1 / 1.08); });
 el("ae-maior").addEventListener("click", function(){ aeTam(1.08); });
@@ -14132,7 +14222,7 @@ function abreArte(alvo, arteId){
   var meu = AE;
   el("ae-tit").textContent = alvo.col === "dias" ? "Editar story" : "Editar slide";
   el("ae-rot").textContent = alvo.rot || "";
-  el("ae-gtexto").hidden = true; el("ae-gimg").hidden = true;
+  el("ae-gtexto").hidden = true; el("ae-gimg").hidden = true; aeAlca.hidden = true;
   el("ae-carregando").hidden = false; el("ae-carregando").textContent = "Carregando a arte…";
   aeIf.style.visibility = "hidden"; aeIf.removeAttribute("srcdoc");
   aeMsg(""); aeVersoes(); aeSincroniza();
@@ -14165,7 +14255,7 @@ function fechaArte(forcar){
   clearTimeout(aeTimerTexto);
   if (!forcar && AE.pronto){ aeGuarda(); if (aeMudou() && !window.confirm("Descartar as alterações desta arte?")) return; }
   var v = AE.volta;
-  AE = {aberto: false};
+  AE = {aberto: false}; aeArr = null; aeAlca.hidden = true;
   el("ae").hidden = true; document.body.style.overflow = ""; aeIf.removeAttribute("srcdoc"); aeIf.onload = null;
   if (v && document.contains(v) && v.focus) v.focus({preventScroll: true});
 }

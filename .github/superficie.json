@@ -39,7 +39,7 @@
         "id=\"as-bloco-er\"",
         "id=\"panel-assin\"",
         "function anunciosAbrir(",
-        "id=\"panel-anuncios\"", "function abreArte(", "function aeSalvar("
+        "id=\"panel-anuncios\"", "function abreArte(", "function aeSalvar(", "function aeNovoTexto("
       ]
     },
     "index.js": {
