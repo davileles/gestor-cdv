@@ -2035,7 +2035,8 @@ body[data-tema="light"] .main-tab.active{background:rgba(217,51,58,.08)}
 // navegador, pede uma vez. 401 = chave errada → apaga e pede de novo na próxima.
 (function(){
   var PROXY = 'https://cdv-proxy-production.up.railway.app';
-  var ROTAS = ['/ofertas/aprovar','/ofertas/aprovar-e-enviar','/ofertas/enviar','/ofertas/publicar','/ofertas/rejeitar','/ofertas/rejeitar-todas','/ofertas/mensagem/','/passagens/excluir','/hubla/assinaturas/sincronizar','/ofertas/prorrogar','/hubla/painel/excecoes','/hubla/painel/excecoes/excluir','/hubla/painel/retirar-acesso','/hubla/regras-acesso','/hubla/regras-acesso/simular','/hubla/regras-acesso/aplicar','/hubla/grupos-remocao/config','/hubla/grupos-remocao/retomar','/hubla/grupos-remocao/rodar','/hubla/grupos-remocao/excecao','/hubla/grupos-remocao/manual','/hubla/grupos-clube','/hubla/painel/ajustes','/hubla/painel/ajustes/excluir','/balcao/verificacoes/status','/balcao/verificacoes/telefone','/balcao/verificacoes/sugestao','/balcao/vincular','/notas/','/redes/'];
+  var BAILEYS = 'https://baileys-server-production-ebfe.up.railway.app';
+  var ROTAS =['/ofertas/aprovar','/ofertas/aprovar-e-enviar','/ofertas/enviar','/ofertas/publicar','/ofertas/rejeitar','/ofertas/rejeitar-todas','/ofertas/mensagem/','/passagens/excluir','/hubla/assinaturas/sincronizar','/ofertas/prorrogar','/hubla/painel/excecoes','/hubla/painel/excecoes/excluir','/hubla/painel/retirar-acesso','/hubla/regras-acesso','/hubla/regras-acesso/simular','/hubla/regras-acesso/aplicar','/hubla/grupos-remocao/config','/hubla/grupos-remocao/retomar','/hubla/grupos-remocao/rodar','/hubla/grupos-remocao/excecao','/hubla/grupos-remocao/manual','/hubla/grupos-clube','/hubla/painel/ajustes','/hubla/painel/ajustes/excluir','/balcao/verificacoes/status','/balcao/verificacoes/telefone','/balcao/verificacoes/sugestao','/balcao/vincular','/notas/','/redes/'];
   // Leituras de conteúdo (desde 13/10/2026 também exigem a chave).
   var ROTAS_GET = ['/conteudo/','/ofertas/mensagem/','/ofertas/pendentes','/ofertas/enviadas','/passagens/listar','/voos/precos','/hubla/assinaturas','/hubla/grupos-auditoria','/hubla/entradas-retiradas','/hubla/painel/sem-assinatura','/hubla/painel/excecoes','/hubla/regras-acesso','/hubla/grupos-remocao','/hubla/grupos-remocao/manual/','/hubla/grupos-clube','/hubla/painel/ajustes','/hubla/contatos','/hubla/contatos/relatorio','/balcao/verificacoes','/balcao/grupo','/balcao/arquivo/','/notas/','/redes/','/anuncios'];
   var _orig = window.fetch.bind(window);
@@ -2056,11 +2057,14 @@ body[data-tema="light"] .main-tab.active{background:rgba(217,51,58,.08)}
   };
   window.fetch = function(input, init){
     var url = typeof input === 'string' ? input : (input && input.url) || '';
-    if (url.indexOf(PROXY) !== 0) return _orig(input, init);
+    var noBaileys = url.indexOf(BAILEYS) === 0;
+    if (!noBaileys && url.indexOf(PROXY) !== 0) return _orig(input, init);
     var metodo = String((init && init.method) || (typeof input !== 'string' && input.method) || 'GET').toUpperCase();
-    var caminho = url.slice(PROXY.length).split('?')[0];
+    var caminho = url.slice((noBaileys ? BAILEYS : PROXY).length).split('?')[0];
     function casa(lista){ return lista.some(function(r){ return r.slice(-1) === '/' ? caminho.indexOf(r) === 0 : caminho === r; }); }
-    var precisa = (metodo === 'POST' && casa(ROTAS)) || (metodo === 'GET' && casa(ROTAS_GET));
+    // Gestão de grupos no servidor do WhatsApp: exige a chave desde 23/12/2026.
+    var precisa = noBaileys ? (caminho.indexOf('/grupos-gestao/') === 0 && caminho !== '/grupos-gestao/ui.js')
+      : (metodo === 'POST' && casa(ROTAS)) || (metodo === 'GET' && casa(ROTAS_GET));
     if (!precisa) return _orig(input, init);
     var opts = Object.assign({}, init || {});
     var h = new Headers(opts.headers || (typeof input !== 'string' && input.headers) || {});
