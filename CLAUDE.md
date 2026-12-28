@@ -304,6 +304,7 @@ Cron do GitHub está degradado (atrasa 2–4 h): disparo real vem do Railway; cr
 - Desde 23/12/2026 o wrapper de `fetch` manda `X-CDV-Op` também em `SERVER/grupos-gestao/*` (o baileys passou a exigir; `ui.js` segue pública).
 - Constantes: `CDV_PROXY` (proxy) e `SERVER` (baileys). IA via baileys `/api/claude`. Links via `IR_BASE` + `afiliarLink()/afiliarTexto()`.
 - **Sem login** (organiza, não tranca). Só a aba Campanha exige chave de operador (`X-CDV-Op`, guardada em `sessionStorage['cdv_camp_key']`). `localStorage` só para `cdv_gerador_tema`.
+- **Chave em toda chamada ao servidor do WhatsApp (28/12/2026):** o wrapper de `fetch` no topo do `index.html` manda `X-CDV-Op` (chave em `localStorage['cdv_op_key']`) em todas as rotas do baileys, menos `/status`, `/health` e `/grupos-gestao/ui.js`. O QR de pareamento abre em janela da própria página (`qrAbrir`, HTML por `fetch` num `<iframe sandbox>`, relido a cada 5 s), nunca em aba nova, que não leva cabeçalho. 401 só apaga a chave salva quando ela foi enviada na chamada. Chamada nova ao baileys tem de passar pelo `fetch` da página (nada de `<img src>`, `window.open` ou chave na URL).
 - Regras dos prompts de IA: **nunca** citar a fonte/blog nem usar link do blog; "programa" = programa de fidelidade, não a companhia aérea.
 
 **Regras de negócio CDV (alertas/emissões)**

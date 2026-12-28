@@ -2055,12 +2055,17 @@ body[data-tema="light"] .main-tab.active{background:rgba(217,51,58,.08)}
 // Campanha) para aprovar, rejeitar, editar, enviar e publicar ofertas. Este
 // wrapper injeta a chave nessas chamadas; se ainda não houver chave salva neste
 // navegador, pede uma vez. 401 = chave errada → apaga e pede de novo na próxima.
+// Desde 28/12/2026 toda chamada ao servidor do WhatsApp também leva a chave,
+// menos as rotas públicas (BAILEYS_ABERTAS). 401 de chamada que saiu sem chave
+// não apaga nada.
 (function(){
   var PROXY = 'https://cdv-proxy-production.up.railway.app';
   var BAILEYS = 'https://baileys-server-production-ebfe.up.railway.app';
   var ROTAS =['/ofertas/aprovar','/ofertas/aprovar-e-enviar','/ofertas/enviar','/ofertas/publicar','/ofertas/rejeitar','/ofertas/rejeitar-todas','/ofertas/mensagem/','/passagens/excluir','/hubla/assinaturas/sincronizar','/ofertas/prorrogar','/hubla/painel/excecoes','/hubla/painel/excecoes/excluir','/hubla/painel/retirar-acesso','/hubla/regras-acesso','/hubla/regras-acesso/simular','/hubla/regras-acesso/aplicar','/hubla/grupos-remocao/config','/hubla/grupos-remocao/retomar','/hubla/grupos-remocao/rodar','/hubla/grupos-remocao/excecao','/hubla/grupos-remocao/manual','/hubla/renovacao-avisos/config','/hubla/renovacao-avisos/rodar','/hubla/grupos-clube','/hubla/painel/ajustes','/hubla/painel/ajustes/excluir','/balcao/verificacoes/status','/balcao/verificacoes/telefone','/balcao/verificacoes/sugestao','/balcao/vincular','/notas/','/redes/'];
   // Leituras de conteúdo (desde 13/10/2026 também exigem a chave).
   var ROTAS_GET = ['/conteudo/','/ofertas/mensagem/','/ofertas/pendentes','/ofertas/enviadas','/passagens/listar','/voos/precos','/hubla/assinaturas','/hubla/grupos-auditoria','/hubla/entradas-retiradas','/hubla/painel/sem-assinatura','/hubla/painel/excecoes','/hubla/regras-acesso','/hubla/grupos-remocao','/hubla/grupos-remocao/manual/','/hubla/renovacao-avisos','/hubla/grupos-clube','/hubla/painel/ajustes','/hubla/contatos','/hubla/contatos/relatorio','/balcao/verificacoes','/balcao/grupo','/balcao/arquivo/','/notas/','/redes/','/anuncios'];
+  // Rotas do servidor do WhatsApp que seguem sem chave.
+  var BAILEYS_ABERTAS = ['/status','/health','/grupos-gestao/ui.js'];
   var _orig = window.fetch.bind(window);
   function lerChave(){
     var k = '';
@@ -2084,20 +2089,30 @@ body[data-tema="light"] .main-tab.active{background:rgba(217,51,58,.08)}
     var metodo = String((init && init.method) || (typeof input !== 'string' && input.method) || 'GET').toUpperCase();
     var caminho = url.slice((noBaileys ? BAILEYS : PROXY).length).split('?')[0];
     function casa(lista){ return lista.some(function(r){ return r.slice(-1) === '/' ? caminho.indexOf(r) === 0 : caminho === r; }); }
-    // Gestão de grupos no servidor do WhatsApp: exige a chave desde 23/12/2026.
-    var precisa = noBaileys ? (caminho.indexOf('/grupos-gestao/') === 0 && caminho !== '/grupos-gestao/ui.js')
+    var precisa = noBaileys ? BAILEYS_ABERTAS.indexOf(caminho) < 0
       : (metodo === 'POST' && casa(ROTAS)) || (metodo === 'GET' && casa(ROTAS_GET));
     if (!precisa) return _orig(input, init);
     var opts = Object.assign({}, init || {});
     var h = new Headers(opts.headers || (typeof input !== 'string' && input.headers) || {});
     if (!h.get('X-CDV-Op')) {
+      var jaTinha = !!lerChave();
       var k = window.cdvOpChave(false);
       if (k) h.set('X-CDV-Op', k);
+      // O prompt trava a página: o tempo limite da chamada já pode ter vencido
+      // enquanto a pessoa digitava. Esta chamada segue sem limite.
+      if (k && !jaTinha) delete opts.signal;
     }
+    var enviada = h.get('X-CDV-Op') || '';
     opts.headers = h;
     return _orig(input, opts).then(function(r){
       if (r.status === 401) {
-        try { localStorage.removeItem('cdv_op_key'); sessionStorage.removeItem('cdv_camp_key'); } catch(e){}
+        // Só apaga a chave que foi enviada e recusada (outra pode ter sido salva no meio).
+        if (enviada) {
+          try {
+            if (localStorage.getItem('cdv_op_key') === enviada) localStorage.removeItem('cdv_op_key');
+            if (sessionStorage.getItem('cdv_camp_key') === enviada) sessionStorage.removeItem('cdv_camp_key');
+          } catch(e){}
+        }
         if (!_avisou) {
           _avisou = true;
           alert('Chave de operador inválida ou ausente. Recarregue a página e informe a chave correta.');
@@ -2964,7 +2979,7 @@ function dpCarregar() {
   sinc.textContent = 'Carregando…';
   fetch(SERVER + '/disparos/pessoas?' + q.join('&'), { headers: k ? { 'X-CDV-Op': k } : {} })
     .then(function(r) {
-      if (r.status === 401) { try { localStorage.removeItem('cdv_op_key'); } catch(e){} throw new Error('chave de operador inválida — recarregue e informe de novo'); }
+      if (r.status === 401) { if (k) { try { localStorage.removeItem('cdv_op_key'); } catch(e){} } throw new Error('chave de operador inválida — recarregue e informe de novo'); }
       return r.json();
     })
     .then(function(d) {
@@ -5078,6 +5093,7 @@ async function chamarIA(messages, useSearch) {
     var resp = await fetch(SERVER+'/api/claude', {
       method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
     });
+    if (resp.status === 401) throw new Error(MSG_SEM_ACESSO);
     var data = await resp.json();
     if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
     var rt = (data.content||[]).filter(function(b){return b.type==='text';}).map(function(b){return b.text;}).join('');
@@ -6165,6 +6181,7 @@ async function carregarDescartes() {
   lista.innerHTML = '<div class="alerta-empty">Carregando...</div>';
   try {
     var r = await fetch(SERVER + '/cdv/descartes?limite=60&t=' + Date.now(), { signal: AbortSignal.timeout(15000) });
+    if (r.status === 401) throw new Error(MSG_SEM_ACESSO);
     var d = await r.json();
     if (!d.ok) throw new Error(d.erro || 'falhou');
     var chaves = Object.keys(d.porMotivo || {});
@@ -6643,11 +6660,13 @@ async function carregarProgramadas() {
   var itens = [];
   var janela = '';
   var foraJanela = false;
+  var semAcesso = false;
 
   // As duas chamadas são independentes: se uma falhar, a outra ainda rende lista.
   try {
     var rf = await fetch(SERVER + '/fila-envio?t=' + Date.now(),
                          {cache:'no-cache', signal:AbortSignal.timeout(15000)});
+    if (rf.status === 401) { semAcesso = true; throw new Error(MSG_SEM_ACESSO); }
     var df = await rf.json();
     janela     = df.janelaEnvio || '';
     foraJanela = df.dentroJanela === false;
@@ -6671,6 +6690,7 @@ async function carregarProgramadas() {
   try {
     var ra = await fetch(SERVER + '/agendamentos?t=' + Date.now(),
                          {cache:'no-cache', signal:AbortSignal.timeout(15000)});
+    if (ra.status === 401) { semAcesso = true; throw new Error(MSG_SEM_ACESSO); }
     var da = await ra.json();
     (da.agendamentos || []).forEach(function(ag) {
       // ofertaId presente = veio da aprovação de um alerta; ausente = gerador.
@@ -6697,6 +6717,12 @@ async function carregarProgramadas() {
   var badge = document.getElementById('env-resumo-prog');
   if (badge) badge.textContent = itens.length + ' programada(s)';
 
+  if (semAcesso && !itens.length) {
+    if (badge) badge.textContent = '—';
+    wrap.innerHTML = '<div class="alerta-empty">⚠️ ' + MSG_SEM_ACESSO + '</div>';
+    return;
+  }
+
   if (!itens.length) {
     wrap.innerHTML = '<div class="alerta-empty">🕐 Nada na fila.<br><span style="font-size:12px;color:var(--muted2)">Ofertas aprovadas ou agendadas que ainda não chegaram no horário aparecem aqui.</span></div>';
     return;
@@ -6708,6 +6734,8 @@ async function carregarProgramadas() {
   var aviso = foraJanela && janela
     ? '<div style="font-size:11px;color:#f59e0b;margin-bottom:8px">⚠️ Fora da janela de envio (' + escapeHtml(janela) + '). A fila só volta a andar no início da janela.</div>'
     : '';
+
+  if (semAcesso) aviso = '<div style="font-size:11px;color:#f59e0b;margin-bottom:8px">⚠️ Lista incompleta. ' + MSG_SEM_ACESSO + '</div>' + aviso;
 
   wrap.innerHTML = aviso + '<div class="env-wrap"><table class="env-tab">'
     + '<thead><tr>'
@@ -8729,6 +8757,7 @@ function fallbackCopy(texto,done){
 
 // ══ SERVIDOR ══
 var SERVER = 'https://baileys-server-production-ebfe.up.railway.app';
+var MSG_SEM_ACESSO = 'Sem acesso: informe a chave de operador';
 var CDV_PROXY = 'https://cdv-proxy-production.up.railway.app';
 var OFERTAS_PENDENTES_URL = 'https://cdv-proxy-production.up.railway.app/conteudo/ofertas-pendentes.json';
 var wsConectado = false;
@@ -8848,7 +8877,10 @@ async function enviarWA(msgId,statusId,fileKey) {
                   fetch(SERVER+'/radar/lembretes/registrar', {
                     method:'POST', headers:{'Content-Type':'application/json'},
                     body: JSON.stringify({ id: dp.id, grupo: grupo, mensagem: texto })
-                  }).then(function(rl){ return rl.json(); }).then(function(dl){
+                  }).then(function(rl){
+                    if (rl.status === 401) { s.style.color='#ff585e'; s.textContent='Enviado, mas o lembrete ACABA HOJE não foi registrado. ' + MSG_SEM_ACESSO; }
+                    return rl.json();
+                  }).then(function(dl){
                     if (!dl.ok) console.warn('[Lembrete] Falha ao registrar:', dl.erro);
                   }).catch(function(el){ console.warn('[Lembrete] Erro ao registrar:', el.message); });
                 }
@@ -10900,20 +10932,64 @@ async function cfgRecarregarContas() {
   }
 }
 
-// Abre a página de QR do servidor numa aba nova. Para conta secundária é
+// Página de QR do servidor dentro do painel (28/12/2026). Aba nova não leva a
+// chave de operador, então o HTML vem por fetch e aparece num iframe isolado.
+// Relê a cada 5 s enquanto a janela estiver aberta, porque o QR muda.
+var QR_JANELA = { vez: 0, timer: null };
+function qrAbrir(caminho, titulo) {
+  qrFechar();
+  var vez = QR_JANELA.vez;
+  document.getElementById('qr-titulo').textContent = titulo;
+  document.getElementById('qr-aviso').textContent = 'Carregando…';
+  document.getElementById('modal-qr').style.display = 'flex';
+  qrLer(caminho, vez, '');
+}
+function qrFechar() {
+  QR_JANELA.vez++;
+  clearTimeout(QR_JANELA.timer);
+  QR_JANELA.timer = null;
+  document.getElementById('modal-qr').style.display = 'none';
+  var q = document.getElementById('qr-quadro');
+  q.style.display = 'none';
+  q.removeAttribute('srcdoc');
+}
+async function qrLer(caminho, vez, anterior) {
+  var aviso = document.getElementById('qr-aviso'), quadro = document.getElementById('qr-quadro');
+  var html = anterior;
+  try {
+    var r = await fetch(SERVER + caminho, { cache:'no-cache', signal: AbortSignal.timeout(15000) });
+    var texto = await r.text();
+    if (vez !== QR_JANELA.vez) return;   // fechada ou reaberta no meio da leitura
+    if (r.status === 401) {
+      quadro.style.display = 'none';
+      aviso.textContent = 'Chave de operador não informada ou inválida';
+      return;
+    }
+    if (!r.ok && r.status !== 404) throw new Error('o servidor respondeu ' + r.status);
+    if (texto !== anterior) { quadro.srcdoc = texto; html = texto; }
+    quadro.style.display = 'block';
+    aviso.textContent = '';
+  } catch (e) {
+    if (vez !== QR_JANELA.vez) return;
+    aviso.textContent = 'Não consegui ler o QR: ' + e.message + '. Tentando de novo…';
+  }
+  QR_JANELA.timer = setTimeout(function(){ qrLer(caminho, vez, html); }, 5000);
+}
+
+// Abre a página de QR do servidor na janela do painel. Para conta secundária é
 // preciso mandar conectar antes: o GET do QR não cria a conta de propósito —
 // uma aba esquecida aberta ressuscitaria conta já excluída a cada refresh.
 async function cfgQrConta() {
   var sel = cfgContaSelecionada();
-  if (!sel) { window.open(SERVER + '/qr', '_blank'); return; }
+  if (!sel) { qrAbrir('/qr', 'Parear a conta principal'); return; }
   cfgContaFb('Preparando o pareamento de "' + cfgEsc(sel) + '"…');
   try {
     var r = await fetch(SERVER + '/contas/' + encodeURIComponent(sel) + '/conectar',
                         { method:'POST', signal:AbortSignal.timeout(20000) });
     var j = await r.json();
     if (!j.ok) throw new Error(j.erro || 'falha ao conectar');
-    window.open(SERVER + '/contas/' + encodeURIComponent(sel) + '/qr', '_blank');
-    cfgContaFb('QR aberto em outra aba. No celular: WhatsApp → Dispositivos conectados → Conectar dispositivo.');
+    qrAbrir('/contas/' + encodeURIComponent(sel) + '/qr', 'Parear "' + sel + '"');
+    cfgContaFb('QR aberto na tela. No celular: WhatsApp → Dispositivos conectados → Conectar dispositivo.');
   } catch (e) {
     cfgContaFb('Não consegui abrir o QR: ' + cfgEsc(e.message), '#ff9a9d');
   }
@@ -10932,7 +11008,7 @@ async function cfgParearNova() {
                         { method:'POST', signal:AbortSignal.timeout(20000) });
     var j = await r.json();
     if (!j.ok) throw new Error(j.erro || 'falha ao criar a conta');
-    window.open(SERVER + '/contas/' + encodeURIComponent(ap) + '/qr', '_blank');
+    qrAbrir('/contas/' + encodeURIComponent(ap) + '/qr', 'Parear "' + ap + '"');
     el.value = '';
     await cfgRecarregarContas();
     // Parear é só metade: a conta ainda precisa ser escolhida e salva, senão
@@ -10941,7 +11017,7 @@ async function cfgParearNova() {
     sel.value = ap;
     cfgRenderStatusConta();
     cfgSujo();
-    cfgContaFb('QR aberto em outra aba. Depois de parear, clique em <b>Salvar configuração</b> para o CDV passar a disparar por "' + cfgEsc(ap) + '".');
+    cfgContaFb('QR aberto na tela. Depois de parear, clique em <b>Salvar configuração</b> para o CDV passar a disparar por "' + cfgEsc(ap) + '".');
   } catch (e) {
     cfgContaFb('Não consegui parear: ' + cfgEsc(e.message), '#ff9a9d');
   }
@@ -11579,6 +11655,18 @@ window.addEventListener('DOMContentLoaded', function() {
   setInterval(verificarOfertasPendentes, 60000); // verifica a cada 60s (GitHub Pages tem cache)
 });
 </script>
+
+<!-- Modal QR de pareamento -->
+<div id="modal-qr" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center;padding:16px">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;max-width:460px;width:100%;max-height:90vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h3 id="qr-titulo" style="margin:0;font-size:15px;color:var(--fg)">Parear conta</h3>
+      <button onclick="qrFechar()" class="camp-mini" style="padding:8px 14px">Fechar</button>
+    </div>
+    <div id="qr-aviso" style="font-size:12.5px;color:var(--muted);margin-bottom:10px"></div>
+    <iframe id="qr-quadro" sandbox="" title="QR de pareamento" style="display:none;width:100%;height:440px;border:0;border-radius:10px;background:#0d0d0d"></iframe>
+  </div>
+</div>
 
 <!-- Modal Mesclar Ofertas -->
 <div id="modal-mesclar" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center;padding:16px">

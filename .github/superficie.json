@@ -36,6 +36,7 @@
         "function erCarregar(",
         "function erManualConferir(",
         "function erManualRetirar(",
+        "function qrAbrir(",
         "id=\"as-bloco-er\"",
         "id=\"panel-assin\"",
         "function anunciosAbrir(",
