@@ -1063,7 +1063,7 @@ body[data-tema="light"] .main-tab.active{background:rgba(217,51,58,.08)}
       <button class="btn" style="background:#3f3f3f;color:#aaa;font-size:12px;padding:7px 14px;width:auto;margin:0" onclick="dpCarregar()">🔄 Atualizar</button>
     </div>
   </div>
-  <div class="as-aviso">Conversas do Clube do Viajante no privado (boas-vindas, inclusão nos grupos e Balcão), uma linha por pessoa — clique para ler a conversa inteira. Mensagens enviadas registradas desde 28/11/2026; as respostas das pessoas, desde 01/12/2026. Alertas de preço do Tico e mensagens em grupo não entram.</div>
+  <div class="as-aviso">Conversas do Clube do Viajante no privado (boas-vindas, inclusão nos grupos, Balcão e renovação), uma linha por pessoa — clique para ler a conversa inteira. Mensagens enviadas registradas desde 28/11/2026; as respostas das pessoas, desde 01/12/2026. Alertas de preço do Tico e mensagens em grupo não entram.</div>
   <div class="bl-filtros">
     <input type="text" id="dp-tel" placeholder="Telefone (com ou sem 55)" onkeydown="if(event.key==='Enter')dpCarregar()" style="flex:1;min-width:180px"/>
     <select id="dp-tipo" onchange="dpCarregar()" style="width:auto">
@@ -1071,6 +1071,7 @@ body[data-tema="light"] .main-tab.active{background:rgba(217,51,58,.08)}
       <option value="balcao">Balcão</option>
       <option value="boas-vindas">Boas-vindas</option>
       <option value="inclusao-cdv">Inclusão nos grupos</option>
+      <option value="renovacao-cdv">Renovação</option>
     </select>
     <select id="dp-dias" onchange="dpCarregar()" style="width:auto">
       <option value="1">Últimas 24 h</option>
@@ -1365,6 +1366,27 @@ body[data-tema="light"] .main-tab.active{background:rgba(217,51,58,.08)}
       <div id="rg-candidatos"></div>
       <div id="rg-excecoes" style="margin-top:12px"></div>
       <div id="rg-historico" style="margin-top:12px"></div>
+    </div>
+    <div class="card" id="ra-card">
+      <div class="ap-cab" style="padding:0 0 8px"><h4 class="ap-h" style="margin:0">Avisos de renovação</h4>
+        <button class="btn" id="ra-atualizar" style="background:#3f3f3f;color:#aaa;font-size:12px;padding:6px 12px;width:auto;margin:0" onclick="raCarregar()">↻ Atualizar</button></div>
+      <div id="ra-aviso" class="as-sinc"></div>
+      <div id="ra-corpo" style="display:none">
+        <div class="as-aviso" style="margin:0 0 10px">Quem está com a assinatura vencida recebe uma mensagem por dia no WhatsApp, até ser retirado dos grupos, com o link para renovar.</div>
+        <div id="ra-estado" class="as-sinc" style="margin:0 0 10px"></div>
+        <div class="ar-barra" style="justify-content:flex-start">
+          <label>Modo <select id="ra-modo" class="ar-sel"><option value="off">Desligado</option><option value="on">Ligado: envia as mensagens</option><option value="sombra">Sombra: só mostra quem receberia</option></select></label>
+          <label>Link de renovação <input id="ra-link" type="url" placeholder="https://" autocomplete="off" class="ar-sel" style="width:300px;max-width:100%"></label>
+          <label>Máximo de avisos por dia <input id="ra-limite" type="number" min="1" max="50" class="ar-sel" style="width:60px"></label>
+          <label class="chk-box"><input type="checkbox" id="ra-avisar-remocao"/> Avisar também quando a pessoa for retirada dos grupos</label>
+          <button class="btn" id="ra-salvar" style="width:auto;margin:0;font-size:12px;padding:7px 14px" onclick="raSalvar()">Salvar</button>
+          <button class="btn" id="ra-rodar" style="background:#3f3f3f;color:#ddd;width:auto;margin:0;font-size:12px;padding:7px 14px" onclick="raRodar()">Rodar agora</button>
+        </div>
+        <div id="ra-resultado" class="as-sinc" style="margin:0 0 10px"></div>
+        <div id="ra-previstos"></div>
+        <div id="ra-historico" style="margin-top:12px"></div>
+        <div id="ra-textos"></div>
+      </div>
     </div>
     <div class="as-kpis" id="ag-kpis"></div>
     <div class="as-filtros"><input type="search" id="ag-busca" placeholder="Buscar nome, e-mail, telefone ou grupo" oninput="agRender()"/></div>
@@ -2036,9 +2058,9 @@ body[data-tema="light"] .main-tab.active{background:rgba(217,51,58,.08)}
 (function(){
   var PROXY = 'https://cdv-proxy-production.up.railway.app';
   var BAILEYS = 'https://baileys-server-production-ebfe.up.railway.app';
-  var ROTAS =['/ofertas/aprovar','/ofertas/aprovar-e-enviar','/ofertas/enviar','/ofertas/publicar','/ofertas/rejeitar','/ofertas/rejeitar-todas','/ofertas/mensagem/','/passagens/excluir','/hubla/assinaturas/sincronizar','/ofertas/prorrogar','/hubla/painel/excecoes','/hubla/painel/excecoes/excluir','/hubla/painel/retirar-acesso','/hubla/regras-acesso','/hubla/regras-acesso/simular','/hubla/regras-acesso/aplicar','/hubla/grupos-remocao/config','/hubla/grupos-remocao/retomar','/hubla/grupos-remocao/rodar','/hubla/grupos-remocao/excecao','/hubla/grupos-remocao/manual','/hubla/grupos-clube','/hubla/painel/ajustes','/hubla/painel/ajustes/excluir','/balcao/verificacoes/status','/balcao/verificacoes/telefone','/balcao/verificacoes/sugestao','/balcao/vincular','/notas/','/redes/'];
+  var ROTAS =['/ofertas/aprovar','/ofertas/aprovar-e-enviar','/ofertas/enviar','/ofertas/publicar','/ofertas/rejeitar','/ofertas/rejeitar-todas','/ofertas/mensagem/','/passagens/excluir','/hubla/assinaturas/sincronizar','/ofertas/prorrogar','/hubla/painel/excecoes','/hubla/painel/excecoes/excluir','/hubla/painel/retirar-acesso','/hubla/regras-acesso','/hubla/regras-acesso/simular','/hubla/regras-acesso/aplicar','/hubla/grupos-remocao/config','/hubla/grupos-remocao/retomar','/hubla/grupos-remocao/rodar','/hubla/grupos-remocao/excecao','/hubla/grupos-remocao/manual','/hubla/renovacao-avisos/config','/hubla/renovacao-avisos/rodar','/hubla/grupos-clube','/hubla/painel/ajustes','/hubla/painel/ajustes/excluir','/balcao/verificacoes/status','/balcao/verificacoes/telefone','/balcao/verificacoes/sugestao','/balcao/vincular','/notas/','/redes/'];
   // Leituras de conteúdo (desde 13/10/2026 também exigem a chave).
-  var ROTAS_GET = ['/conteudo/','/ofertas/mensagem/','/ofertas/pendentes','/ofertas/enviadas','/passagens/listar','/voos/precos','/hubla/assinaturas','/hubla/grupos-auditoria','/hubla/entradas-retiradas','/hubla/painel/sem-assinatura','/hubla/painel/excecoes','/hubla/regras-acesso','/hubla/grupos-remocao','/hubla/grupos-remocao/manual/','/hubla/grupos-clube','/hubla/painel/ajustes','/hubla/contatos','/hubla/contatos/relatorio','/balcao/verificacoes','/balcao/grupo','/balcao/arquivo/','/notas/','/redes/','/anuncios'];
+  var ROTAS_GET = ['/conteudo/','/ofertas/mensagem/','/ofertas/pendentes','/ofertas/enviadas','/passagens/listar','/voos/precos','/hubla/assinaturas','/hubla/grupos-auditoria','/hubla/entradas-retiradas','/hubla/painel/sem-assinatura','/hubla/painel/excecoes','/hubla/regras-acesso','/hubla/grupos-remocao','/hubla/grupos-remocao/manual/','/hubla/renovacao-avisos','/hubla/grupos-clube','/hubla/painel/ajustes','/hubla/contatos','/hubla/contatos/relatorio','/balcao/verificacoes','/balcao/grupo','/balcao/arquivo/','/notas/','/redes/','/anuncios'];
   var _orig = window.fetch.bind(window);
   function lerChave(){
     var k = '';
@@ -2916,8 +2938,8 @@ function inclRemover(id) {
 // chave de operador. Desde 01/12/2026 (pedido do Davi): só assuntos do Clube do
 // Viajante (alerta de preço do Tico fica fora) e uma linha por pessoa; clicar abre
 // a conversa em balões, com as respostas da pessoa (linhas com dir:'recebida').
-var DP_TIPOS = { 'balcao': 'Balcão', 'boas-vindas': 'Boas-vindas', 'inclusao-cdv': 'Inclusão nos grupos' };
-var DP_TIPOS_CDV = 'balcao,boas-vindas,inclusao-cdv';
+var DP_TIPOS = { 'balcao': 'Balcão', 'boas-vindas': 'Boas-vindas', 'inclusao-cdv': 'Inclusão nos grupos', 'renovacao-cdv': 'Renovação' };
+var DP_TIPOS_CDV = 'balcao,boas-vindas,inclusao-cdv,renovacao-cdv';
 var DP = { conversas: [], abertas: {} };
 var _dpCarregado = false;
 function dpAbrir() { if (!_dpCarregado) dpCarregar(); }
@@ -3644,6 +3666,7 @@ function apRetirar() {
 var AG = { dados: null, filtro: 'sem_cadastro' };
 var AG_ROT = { concierge: 'Cliente do concierge', excecao: 'Exceção', sem_cadastro: 'Sem cadastro na Hubla', sem_direito: 'Sem direito a este grupo', vencido: 'Acesso vencido' };
 function agCarregar(forcar) {
+  raCarregar(); // independente da conferência dos grupos
   document.getElementById('ag-sinc').textContent = 'Conferindo os grupos… (leva cerca de 30 s)';
   fetch(AS_PROXY + '/hubla/grupos-auditoria' + (forcar ? '?forcar=1' : '')).then(function(r){ return r.json(); }).then(function(d) {
     if (!d || !d.ok) throw new Error((d && d.erro) || 'falha ao carregar');
@@ -3778,6 +3801,82 @@ function rgSalvar() {
 }
 function rgRetomar() {
   arPost('/hubla/grupos-remocao/retomar', {}).then(function(){ rgCarregar(false); }).catch(function(e){ alert('Não retomou: ' + e.message); });
+}
+// ── Avisos de renovação (GET /hubla/renovacao-avisos, desde 28/12/2026) ──
+// Mensagem diária no privado de quem está na carência, com o link para renovar.
+// Servidor sem a rota (404): só uma linha discreta no cartão.
+var RA = { dados: null, limite: 20, seq: 0 };
+var RA_MODO = { off: ['Desligado', 'encerrada'], on: ['Ligado', 'vigente'], sombra: ['Sombra, só lista', 'pendente'] };
+var RA_TIPO = { dia1: '1º aviso', meio: 'Lembrete', ultimoDia: 'Último dia', removido: 'Retirado dos grupos' };
+var RA_TEXTOS = [['dia1', '1º dia'], ['meio', 'Dias seguintes'], ['ultimoDia', 'Último dia'], ['removido', 'Na retirada dos grupos']];
+function raModo(m) { return (RA_MODO[m] || [m])[0]; }
+function raCarregar() {
+  var aviso = document.getElementById('ra-aviso'), corpo = document.getElementById('ra-corpo');
+  var seq = ++RA.seq;
+  aviso.textContent = 'Carregando…';
+  return fetch(AS_PROXY + '/hubla/renovacao-avisos').then(function(r){ return r.status === 404 ? null : r.json(); }).then(function(d) {
+    if (seq !== RA.seq) return;
+    document.getElementById('ra-atualizar').style.display = d === null ? 'none' : '';
+    if (d === null) { RA.dados = null; corpo.style.display = 'none'; aviso.textContent = 'Avisos de renovação ainda não disponíveis no servidor.'; return; }
+    if (!d.ok || !d.config) throw new Error(d.erro || 'falha');
+    RA.dados = d; raRender();
+    aviso.textContent = ''; corpo.style.display = '';
+  }).catch(function(e){ if (seq === RA.seq) aviso.textContent = 'Não consegui carregar os avisos: ' + e.message; });
+}
+function raRender() {
+  var d = RA.dados, c = d.config, hoje = d.hoje || {}, uc = d.ultimoCiclo || {};
+  var env = hoje.enviados || 0, fal = hoje.falhas || 0;
+  document.getElementById('ra-modo').value = c.modo;
+  document.getElementById('ra-link').value = c.link || '';
+  document.getElementById('ra-limite').value = c.limiteDia;
+  document.getElementById('ra-avisar-remocao').checked = !!c.avisarRemocao;
+  document.getElementById('ra-estado').innerHTML = '<span class="as-badge as-b-' + (RA_MODO[c.modo] || RA_MODO.off)[1] + '">' + erEsc(raModo(c.modo)) + '</span>' +
+    ' Hoje: ' + erEsc(env) + ' enviado' + (env === 1 ? '' : 's') + ', ' + erEsc(fal) + ' falha' + (fal === 1 ? '' : 's') +
+    ' · carência de ' + erEsc(c.carenciaDias) + ' dia' + (c.carenciaDias === 1 ? '' : 's') + ', igual à da retirada' +
+    ' · última rodada: ' + (uc.em ? erQuando(uc.em) : 'nenhuma ainda') + (uc.motivo ? ' · ' + erEsc(uc.motivo) : '') +
+    (d.erro ? '<div style="color:var(--accent);margin-top:4px">' + erEsc(d.erro) + '</div>' : '');
+  var pv = d.previstos || [];
+  document.getElementById('ra-previstos').innerHTML = '<h4 class="ap-h">Quem recebe hoje (' + pv.length + ')</h4>' + (!pv.length ? '<div class="as-vazio" style="padding:8px 0">Ninguém na carência hoje.</div>' :
+    '<table class="as-tabela"><thead><tr><th>Pessoa</th><th>Vencimento</th><th>Dia</th><th>Situação</th></tr></thead><tbody>' + pv.map(function(p) {
+      var sit = p.situacao === 'enviado_hoje' ? 'Enviado hoje' + (p.enviadoEm ? ' às ' + erManualHora(p.enviadoEm) : '')
+        : p.situacao === 'falhou' ? '<span style="color:var(--accent)">Falhou</span>' : 'A enviar';
+      return '<tr><td data-l="Pessoa">' + erPessoa(p) + '</td>' +
+        '<td data-l="Vencimento">venceu em ' + erDiaMes(p.venceuEm) + '</td>' +
+        '<td data-l="Dia">dia ' + erEsc(p.dia) + ' de ' + erEsc(c.carenciaDias) + (p.ultimoDia ? ' <span class="as-badge as-b-sem_cadastro">último dia</span>' : '') + '</td>' +
+        '<td data-l="Situação">' + sit + '</td></tr>';
+    }).join('') + '</tbody></table>');
+  var h = d.historico || [];
+  document.getElementById('ra-historico').innerHTML = !h.length ? '' : '<h4 class="ap-h">Últimos avisos</h4><table class="as-tabela"><thead><tr><th>Quando</th><th>Pessoa</th><th>Aviso</th><th>Resultado</th></tr></thead><tbody>' +
+    h.slice(0, RA.limite).map(function(x) {
+      return '<tr><td data-l="Quando">' + erQuando(x.em) + '</td><td data-l="Pessoa">' + erPessoa(x) + '</td>' +
+        '<td data-l="Aviso">' + erEsc(RA_TIPO[x.tipo] || x.tipo) + '</td>' +
+        '<td data-l="Resultado">' + (x.ok ? 'Enviado' + (x.conta ? ' por ' + erEsc(x.conta) : '') : '<span style="color:var(--accent)">Falhou' + (x.erro ? ': ' + erEsc(x.erro) : '') + '</span>') + '</td></tr>';
+    }).join('') + '</tbody></table>' +
+    (h.length > RA.limite ? '<button class="btn btn-copy as-mais" onclick="RA.limite+=20;raRender()">Mostrar mais (' + (h.length - RA.limite) + ')</button>' : '');
+  var tx = d.textos || {}, det = document.getElementById('ra-det-textos'), aberto = !!(det && det.open);
+  document.getElementById('ra-textos').innerHTML = '<details class="camp-det" id="ra-det-textos"' + (aberto ? ' open' : '') + '><summary>Ver os textos das mensagens</summary>' +
+    RA_TEXTOS.map(function(t) {
+      return '<div><div class="as-sub" style="font-weight:700">' + t[1] + '</div><div class="ar-gpainel" style="white-space:pre-wrap;word-break:break-word;margin-top:4px">' + (erEsc(tx[t[0]]) || '—') + '</div></div>';
+    }).join('') + '</details>';
+}
+function raSalvar() {
+  var corpo = { modo: document.getElementById('ra-modo').value, link: document.getElementById('ra-link').value.trim(),
+    limiteDia: Number(document.getElementById('ra-limite').value), avisarRemocao: document.getElementById('ra-avisar-remocao').checked };
+  if (!/^https:\/\/\S+$/i.test(corpo.link)) { alert('O link de renovação precisa começar com https://'); return; }
+  if (!(corpo.limiteDia >= 1 && corpo.limiteDia <= 50) || corpo.limiteDia % 1) { alert('O máximo de avisos por dia vai de 1 a 50.'); return; }
+  if (corpo.modo === 'on' && RA.dados && RA.dados.config.modo !== 'on' && !confirm('Ligar os avisos? As mensagens passam a ser enviadas de verdade.')) return;
+  var b = document.getElementById('ra-salvar'); b.disabled = true;
+  arPost('/hubla/renovacao-avisos/config', corpo).then(function(){ return raCarregar(); })
+    .catch(function(e){ alert('Não salvou: ' + e.message); }).then(function(){ b.disabled = false; });
+}
+function raRodar() {
+  var b = document.getElementById('ra-rodar'), res = document.getElementById('ra-resultado');
+  b.disabled = true; res.textContent = 'Rodando…';
+  arPost('/hubla/renovacao-avisos/rodar', {}).then(function(d) {
+    res.textContent = 'Resultado: modo ' + raModo(d.modo) + ' · ' + (d.previstos || 0) + ' previsto' + (d.previstos === 1 ? '' : 's') +
+      ' · ' + (d.enviados || 0) + ' enviado' + (d.enviados === 1 ? '' : 's') + (d.motivo ? ' · ' + d.motivo : '');
+    return raCarregar();
+  }).catch(function(e){ res.textContent = 'Não rodou: ' + e.message; }).then(function(){ b.disabled = false; });
 }
 function agRender() {
   var d = AG.dados; if (!d) return;
